@@ -104,6 +104,10 @@ the post. Do not quietly publish around it.
 
 - [ ] No exact address, postcode or street name
 - [ ] No phone numbers, no surnames, no email addresses
+- [ ] Look at Annie's collar tag in every photo, zoomed in. One side says
+      Annie and is fine; the other side is a phone number and must be
+      blurred. It got published once (the Crocs photo, Dec 2026) because
+      it is small and nobody zoomed.
 - [ ] Photos carry zero EXIF (`checkmeta.js` says so, you did not assume it)
 
 That is the whole list. Everything below is explicitly **allowed**, and was
