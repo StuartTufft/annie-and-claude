@@ -26,4 +26,10 @@ Loving. Naturally affectionate. Getting more confident by the week, and increasi
 
 The long-term goal isn't just "well trained". It's a dog who's confident without being reckless, playful but able to switch off, comfortable around people, children, and other dogs without needing to greet every single one of them, and a genuinely easy, happy companion for hikes, pubs, cafés, and road trips. Recall and loose-lead walking are the two big skills being protected carefully; everything else builds around them.
 
+## Snuggle with Annie
+
+Annie has a YouTube channel too.
+
+<a class="channel-card" href="https://www.youtube.com/@snugglewithannie" rel="noopener"><img src="/static/photos/snuggle-room.jpg" alt="A drawing of a cosy living room in the evening: a woman with a tablet on an orange sofa, Annie lying beside her, fairy lights along the wall and a different season in each window"><span class="channel-bar"><img src="/static/photos/snuggle-avatar.jpg" alt=""><span class="bar-label"><strong>Snuggle with Annie</strong><small>Watch on YouTube</small></span></span></a>
+
 [← Back home](/) · [Why this site exists](/about-this-project.html)

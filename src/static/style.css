@@ -1122,6 +1122,33 @@ main article > h1:empty { display: none; }
   }
 }
 
+/* The YouTube channel card on About Annie (29 Dec 2026): the channel's
+   own artwork as a big link, with its avatar and name on a bar beneath.
+   A plain link out, no embed, so nothing of YouTube's loads on the site. */
+.channel-card {
+  display: block;
+  margin: 18px 0 26px;
+  background: var(--stamp-face);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+.channel-card > img { display: block; width: 100%; height: auto; margin: 0; border-radius: 0; }
+.channel-bar { display: flex; align-items: center; gap: 14px; padding: 12px 18px; }
+.channel-bar img { width: 52px; height: 52px; border-radius: 50%; margin: 0; flex-shrink: 0; }
+.channel-bar::after { content: '→'; margin-left: auto; color: var(--moss); font-weight: 800; }
+.channel-card:active { transform: scale(0.98); }
+@media (hover: hover) and (pointer: fine) {
+  .channel-card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(90, 96, 74, 0.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .channel-card:active, .channel-card:hover { transform: none; }
+}
+
 /* Lessons: a post that produced a lesson signposts it at the bottom;
    the lesson links back to its days. */
 .lesson-signpost {

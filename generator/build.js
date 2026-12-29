@@ -46,7 +46,16 @@ const SITE_URL = 'https://annie-and-claude.com';
 const SITE_DESCRIPTION =
   "A Golden Retriever × Border Collie growing up, written down as it happens. "
   + "The honest version: what worked, what didn't, and what she taught us that week.";
-const SITE_IMAGE = "/static/photos/home-garden.jpg";
+const SITE_IMAGE = "/static/photos/hero-hills.jpg";
+
+// The four photos fanned round the home medallion: [file, post it links
+// to (or null), alt text]. Owner-picked; see buildHome.
+const HERO_SNAPS = [
+  ['hero-pokeball.jpg', '2026-11-14', 'Annie tugging a big blue and white plush ball out of a hand on the patio'],
+  ['hero-tennis-ball.jpg', null, 'Annie as a puppy lying on the lawn with a tennis ball between her front paws'],
+  ['hero-two-dogs.jpg', '2026-10-05', 'Annie with food all over her nose sitting beside a fluffy cream dog, both looking up'],
+  ['hero-vine.jpg', '2026-10-17', 'Annie chewing the trunk of an old vine'],
+];
 
 function renderNav(activePath) {
   return NAV.map(([label, href]) => {
@@ -271,7 +280,7 @@ function favBowSvg() {
 // halo, with a few pastel dots for company. Used on the home cover and
 // on any page with `hero:` frontmatter (e.g. About Annie). The scallop
 // shape itself is a CSS mask (--scallop-mask in style.css).
-function coverHeroHtml(src = '/static/photos/home-garden.jpg', alt = 'Annie on the grass in the garden on her red lead, tongue out') {
+function coverHeroHtml(src = '/static/photos/hero-hills.jpg', alt = 'Annie sitting on a hillside in the Malverns in her harness, looking just past the camera, autumn bracken behind her') {
   const file = src.startsWith('/static/') ? path.join(SRC, 'static', src.slice(8)) : null;
   const size = file && jpegSize(file);
   const dims = size ? ` width="${size.width}" height="${size.height}"` : '';
@@ -528,21 +537,22 @@ function buildHome(trailContent, entries) {
   const { data, content } = fs.existsSync(file)
     ? matter(fs.readFileSync(file, 'utf8'))
     : { data: {}, content: '' };
-  // The fan: newest 4 entries that have a photo — already-published
-  // images only, so the fan refreshes itself as the journal grows.
-  const snaps = entries
-    .filter((e) => e.thumb)
-    .slice(-4)
-    .reverse()
-    .map((e, i) => {
-      let imgFile = null;
-      if (e.thumb.startsWith('/static/')) imgFile = path.join(SRC, 'static', e.thumb.slice(8));
-      else if (e.thumb.startsWith('/journal/')) imgFile = path.join(SRC, 'journal', e.thumb.slice(9));
-      const size = imgFile && jpegSize(imgFile);
-      const dims = size ? ` width="${size.width}" height="${size.height}"` : '';
-      return `<a class="hero-snap hero-snap--${i + 1}" href="/journal/${e.slug}/" aria-label="${escapeHtml(e.title)}"><img src="${escapeHtml(e.thumb)}" alt=""${dims} decoding="async"></a>`;
-    })
-    .join('\n  ');
+  // The fan: four photos the owner picked (29 Dec 2026), fixed. It used
+  // to be the newest four posts' lead photos, which meant the first thing
+  // a visitor saw changed with every post and was never chosen. Where a
+  // photo belongs to a post's story it links there; the rest are just
+  // pictures. To change the set, swap the files in src/static/photos/ or
+  // edit this list. Alt is empty on the links because the label names
+  // the post; the unlinked one describes itself.
+  const snaps = HERO_SNAPS.map(([file, slug, alt], i) => {
+    const size = jpegSize(path.join(SRC, 'static', 'photos', file));
+    const dims = size ? ` width="${size.width}" height="${size.height}"` : '';
+    const entry = slug && entries.find((e) => e.slug === slug);
+    const cls = `hero-snap hero-snap--${i + 1}`;
+    return entry
+      ? `<a class="${cls}" href="/journal/${entry.slug}/" aria-label="${escapeHtml(entry.title)}"><img src="/static/photos/${file}" alt=""${dims} decoding="async"></a>`
+      : `<span class="${cls}"><img src="/static/photos/${file}" alt="${escapeHtml(alt)}"${dims} decoding="async"></span>`;
+  }).join('\n  ');
   const hero = `<section class="home-hero">
   <svg class="hero-streamer hero-streamer--a" viewBox="0 0 40 150" aria-hidden="true"><path d="M20 4 C 40 30 0 52 20 78 C 40 104 0 126 18 146"/></svg>
   <svg class="hero-streamer hero-streamer--b" viewBox="0 0 40 150" aria-hidden="true"><path d="M20 4 C 40 30 0 52 20 78 C 40 104 0 126 18 146"/></svg>
@@ -1168,7 +1178,7 @@ function buildTrail(entries, milestones) {
   <div class="trail-end">
     <div class="trail-end-pup">${pupSittingSvg('')}<span class="pup-zzz" aria-hidden="true">z z</span></div>
     <p class="trail-end-brand">Annie &amp; Claude</p>
-    <p class="trail-end-links"><a href="/about-annie.html">Meet Annie →</a> · <a href="/about-this-project.html">How this site is made →</a></p>
+    <p class="trail-end-links"><a href="/about-annie.html">Meet Annie →</a> · <a href="/about-this-project.html">How this site is made →</a> · <a href="https://www.youtube.com/@snugglewithannie" rel="noopener">Snuggle with Annie on YouTube →</a></p>
   </div>
 </div>`;
   }

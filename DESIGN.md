@@ -103,8 +103,12 @@ the random-day button are JS-only, and both are decoration).
      pink **ribbon banner** (`ribbonSvg` — the one sanctioned use of
      collar pink at hero scale), ONE line of intro from `home.md`, the
      small-caps subtitle, pastel **streamers** (sky/gold/moss only), and
-     a **fan of real snaps** (`.hero-snap`) — the newest 4 entries that
-     have a photo, chosen automatically, linking to their posts. On
+     a **fan of real snaps** (`.hero-snap`): four fixed photos the owner
+     picked (29 Dec 2026, replacing the automatic newest-four), listed in
+     `HERO_SNAPS` in build.js with files in `src/static/photos/hero-*.jpg`.
+     Three link to the post they belong to, one is just a picture. The
+     medallion is `hero-hills.jpg`, also owner-picked, also the share
+     image. Nothing on the cover changes unless the owner changes it. On
      mobile the snaps hug the medallion in two short rows; lower and
      they cover the ribbon/intro (that bug happened; don't reintroduce).
   2. **The trailhead and the launch.** First, `.trailhead`: a signpost
