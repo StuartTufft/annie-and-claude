@@ -48,6 +48,19 @@ it may not be `F:` after a reboot or on another machine. If that exact path is
 missing, search for a `My Drive` folder and the same subpath under it before
 asking the owner.
 
+**If there are more than a handful of files, or you do not already know which
+day the entry is about, triage first:**
+
+```
+node ~/.claude/tools/photo-tool/triage.js "<PHOTOS folder>" triage-out
+```
+
+It groups everything by day, clusters the days into periods, and writes a
+contact sheet plus a manifest. Read the manifest, show the owner the periods,
+and let them say which ones are worth a post. It reads only, decides nothing,
+and strips metadata from its own thumbnails. Use it for a catch-up after a
+quiet spell; skip it when the owner has dictated one specific day.
+
 Then, in order:
 
 1. **List the top-level PHOTOS folder.** Not `z_Archive` inside it. That holds
@@ -85,21 +98,29 @@ Then, in order:
 
 ## 3. Redaction checklist
 
-Run this on every draft before writing it into `src/`. If any of it is present,
-flag it and hold the post. Do not quietly publish around it.
+Much shorter than it used to be (owner decision, Dec 2026). Run it on every
+draft before writing into `src/`. If any of it is present, flag it and hold
+the post. Do not quietly publish around it.
 
 - [ ] No exact address, postcode or street name
-- [ ] No phone numbers, no surnames
-- [ ] Nothing that maps out when the house is reliably empty (work-from-home
-      days, gym schedule, regular absences)
-- [ ] Place names are wanted, not stripped: the Malvern Hills, the town, the
-      park, the shop, the view. Location is part of the story (owner
-      decision, Sep 2026). Do not soften a real place into "the West
-      Midlands"
+- [ ] No phone numbers, no surnames, no email addresses
 - [ ] Photos carry zero EXIF (`checkmeta.js` says so, you did not assume it)
 
-Keep everything else. The emotional content, the training wins, the setbacks,
-skill levels moving down as well as up. Those are the point.
+That is the whole list. Everything below is explicitly **allowed**, and was
+previously held back for no good reason:
+
+- **People.** Friends and family can be recognisable in photos and called by
+  their first name. Most of the best photos have someone else in them.
+- **The house.** The front door, the garden, the rooms. A photo of a house is
+  not an address.
+- **Place names.** The Malvern Hills, the town, the park, the shop, the
+  Worcestershire Beacon, the view from the top. Location is the story. Never
+  soften a real place into "the West Midlands".
+- **Routine.** Where she walks and when. This used to be barred as mapping out
+  an empty house; it is a dog's life and the owner is not worried about it.
+
+Keep the emotional content, the training wins, the setbacks, skill levels
+moving down as well as up. Those are the point.
 
 ## 4. Voice checklist
 

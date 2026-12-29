@@ -2,8 +2,8 @@
 // each in generator/template.html, writes the result to /dist. Copies
 // src/static/ verbatim, plus any images sitting next to a journal entry.
 //
-// The journal renders as a "journey trail": the last TRAIL_WEEKS weeks of
-// entries as waypoints on a path (oldest of the window first), plus a
+// The journal renders as a "journey trail": the newest TRAIL_STOPS posts
+// as stops on one winding path (newest first), plus a
 // "favourite spots" shelf of entries the owner flagged `featured: true`.
 // Everything older lives in the monthly archive at /journal/archive/.
 // A small /static/entries.json manifest powers the random-day button.
@@ -22,7 +22,7 @@ const TEMPLATE = fs.readFileSync(path.join(__dirname, 'template.html'), 'utf8');
 
 // The day Annie came home — Week 1 starts here. Public on About Annie.
 const HOME_DATE_UTC = Date.UTC(2026, 7, 21);
-const TRAIL_WEEKS = 4; // how many recent weeks the trail shows
+const TRAIL_STOPS = 8; // how many posts the home trail walks through
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 // The journal IS the home page (owner decision, Aug 2026): visitors land
@@ -31,6 +31,7 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 // /journal/... URLs.
 const NAV = [
   ['Home', '/'],
+  ['Every day', '/journal/archive/'],
   ['Milestones', '/milestones.html'],
   ['About Annie', '/about-annie.html'],
   ['About This Project', '/about-this-project.html'],
@@ -46,35 +47,6 @@ const SITE_DESCRIPTION =
   "A Golden Retriever × Border Collie growing up, written down as it happens. "
   + "The honest version: what worked, what didn't, and what she taught us that week.";
 const SITE_IMAGE = "/static/photos/home-garden.jpg";
-
-// The newsletter sign-up: "a letter from Annie", fortnightly, run on
-// Beehiiv. Beehiiv counting its own opens and clicks is the single
-// exception to the no-analytics rule (owner decision, Aug 2026) and it
-// is scoped to Beehiiv's dashboard. Nothing on the site counts anything,
-// and no tracker belongs anywhere else in dist/.
-//
-// Two ways to wire it, deliberately:
-//   href  — links out to the Beehiiv form. Keeps dist/ free of
-//           third-party code entirely, and keeps the button ours.
-//   embed — the same form inline in the card, as an iframe.
-// embed wins if both are set. Both null means no card renders at all.
-//
-// href is the one in use (owner's call, Aug 2026: "do not lose the cute
-// style by embedding this button"). The pill on the card is the site's
-// own, in the site's own type and palette. Beehiiv only owns the page
-// it lands on.
-//
-// Beehiiv hands out a <script> loader (subscribe-forms.beehiiv.com/v3/
-// loader.js, with a data-beehiiv-form id) as its embed snippet. Don't
-// use it. All it does is read the form config from their API and inject
-// an iframe pointing at the URL below, so the script is a lookup step
-// that can be skipped: setting embed gets the same form with no
-// third-party JS running on the page at all.
-const NEWSLETTER = {
-  name: 'A letter from Annie',
-  href: 'https://subscribe-forms.beehiiv.com/v3/forms/e2effc80-83cf-4d79-a043-df4029ef564a',
-  embed: null, // 'https://subscribe-forms.beehiiv.com/v3/forms/e2effc80-83cf-4d79-a043-df4029ef564a'
-};
 
 function renderNav(activePath) {
   return NAV.map(([label, href]) => {
@@ -363,18 +335,6 @@ function pawSvg(x, y, rot) {
   return `<g class="paw" transform="translate(${x},${y}) rotate(${rot})"><ellipse cx="0" cy="2" rx="4.5" ry="3.6"/><circle cx="-4" cy="-3.5" r="1.8"/><circle cx="0" cy="-5" r="1.8"/><circle cx="4" cy="-3.5" r="1.8"/></g>`;
 }
 
-// The dashed path between week stops, with paw prints along it.
-// Alternates direction so the trail winds down the page.
-function connectorSvg(side) {
-  const d = side === 'right'
-    ? 'M110 8 C 260 92, 480 -8, 600 76'
-    : 'M600 8 C 450 92, 230 -8, 110 76';
-  const paws = side === 'right'
-    ? pawSvg(230, 46, 20) + pawSvg(360, 40, 8) + pawSvg(500, 42, -18)
-    : pawSvg(480, 46, -20) + pawSvg(350, 40, -8) + pawSvg(210, 42, 18);
-  return `<svg class="trail-connector" viewBox="0 0 700 84" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/>${paws}</svg>`;
-}
-
 // --- Patches ---------------------------------------------------------
 //
 // Journal entries render as patches on a scrapbook page: each one gets a
@@ -408,8 +368,11 @@ function patchStyle(slug) {
   };
 }
 
-function patchHtml(e, { fav = false } = {}) {
+function patchHtml(e, { fav = false, calm = false } = {}) {
   const s = patchStyle(e.slug);
+  // Big cards on the home trail take half the tilt: six degrees on a
+  // card that size reads as falling over rather than taped in.
+  const rot = calm ? (s.rot / 2).toFixed(1) : s.rot;
   const cls = [
     'patch',
     `patch--${s.tint}`,
@@ -424,7 +387,7 @@ function patchHtml(e, { fav = false } = {}) {
     ? `<span class="patch-photo"><img src="${escapeHtml(e.thumb)}" alt="" loading="lazy" decoding="async"></span>`
     : `<span class="patch-note" aria-hidden="true"><svg viewBox="-9 -9 18 18">${pawSvg(0, 0, -12)}</svg></span>`;
   const mark = fav ? favBowSvg() : '';
-  return `<a class="${cls}" href="/journal/${e.slug}/" style="--rot:${s.rot}deg;--date-rot:${s.dateRot}deg">`
+  return `<a class="${cls}" href="/journal/${e.slug}/" style="--rot:${rot}deg;--date-rot:${s.dateRot}deg">`
     + `${tape}${photo}${mark}`
     + `<span class="patch-date">${shortDate(e.date)}</span>`
     + `<span class="patch-title">${escapeHtml(e.title)}</span></a>`;
@@ -489,7 +452,10 @@ function layOutPhotos(html, assetDir) {
     else if (src.startsWith('/static/')) file = path.join(SRC, 'static', src.slice(8));
     else if (assetDir) file = path.join(assetDir, src);
     const size = file && jpegSize(file);
-    return size ? `${tag} width="${size.width}" height="${size.height}"` : tag;
+    // data-tall lets the stylesheet rein in a portrait photo standing on
+    // its own, which at full column width runs taller than the screen.
+    const tall = size && size.height > size.width ? ' data-tall' : '';
+    return size ? `${tag} width="${size.width}" height="${size.height}"${tall}` : tag;
   });
   // One figure, and strictly one: the tempered `(?!</figure>)` stops the
   // quantifier backtracking across a closing tag and swallowing the prose
@@ -591,6 +557,7 @@ function buildHome(trailContent, entries) {
   <div class="trailhead-board">
     <p class="trailhead-title">Come on my walk</p>
     <p class="trailhead-note">Every day since I came home, newest first. Keep scrolling and I'll walk you back to day one.</p>
+    <p class="trailhead-links"><a href="#favourites">My favourite spots</a><button type="button" data-random-quick hidden>Surprise me 🎲</button></p>
   </div>
   <span class="trailhead-post" aria-hidden="true"></span>
 </div>
@@ -1140,91 +1107,47 @@ function buildJournalRedirect() {
 }
 
 // Builds the trail markup and returns it (buildHome puts it on the page).
-// A postcard at the foot of the trail, between the favourites shelf and
-// the sign-off: one card, one line, one button. Deliberately quiet — no
-// interstitial, no pop-up, no second ask anywhere else on the site.
-function newsletterCardHtml() {
-  if (!NEWSLETTER.embed && !NEWSLETTER.href) return '';
-  const action = NEWSLETTER.embed
-    ? `<div class="postcard-embed">
-        <iframe src="${escapeHtml(NEWSLETTER.embed)}" title="Sign up for ${escapeHtml(NEWSLETTER.name)}" scrolling="no"></iframe>
-      </div>`
-    // New tab: the ask comes at the foot of the trail, and someone who
-    // says yes should come back to where they were reading, not to a
-    // form with the whole site behind it.
-    : `<a class="postcard-go" href="${escapeHtml(NEWSLETTER.href)}" target="_blank" rel="noopener">Send me Annie's letters</a>`;
-  return `<aside class="postcard">
-    <div class="postcard-stamp" aria-hidden="true">
-      <span class="postcard-perf"></span>
-      ${pupSittingSvg('postcard-pup')}
-    </div>
-    <div class="postcard-body">
-      <h2>${escapeHtml(NEWSLETTER.name)}</h2>
-      <p class="postcard-note">Every other Sunday, in her own words: what she did, and what she did not like. She stops when she gets bored, so it is short.</p>
-      ${action}
-      <p class="postcard-small">One email a fortnight, and you can leave whenever you like. Woof.</p>
-    </div>
-  </aside>`;
-}
-
 function buildTrail(entries, milestones) {
   let content;
   if (!entries.length) {
     content = `<div class="trail">
-  <div class="week-stop side-left seen">
-    <div class="waypoint">
-      <span class="waypoint-badge">1</span>
-      <div><h2 class="waypoint-title">Week 1<span class="waypoint-dates">${weekRangeLabel(1)}</span></h2></div>
-    </div>
     <p class="quiet-week">Nothing posted yet, check back soon. Annie is six days into a very long story.</p>
-  </div>
 </div>`;
   } else {
-    const lastWeek = weekIndex(entries[entries.length - 1].date);
-    const firstWeek = Math.max(1, lastWeek - TRAIL_WEEKS + 1);
-    const byWeek = new Map();
-    for (const e of entries) {
-      const w = weekIndex(e.date);
-      if (!byWeek.has(w)) byWeek.set(w, []);
-      byWeek.get(w).push(e);
-    }
-    const inWeek = (w, iso) => weekIndex(iso) === w;
-
-    // Newest first (owner's call, Aug 2026): you land on today and
-    // scrolling down walks you BACK through her puppyhood, so the
-    // "Wander further back" link at the bottom continues the same
-    // direction of travel instead of reversing it.
-    const sections = [];
-    for (let w = lastWeek, i = 0; w >= firstWeek; w--, i++) {
-      const side = i % 2 === 0 ? 'left' : 'right';
-      const weekEntries = (byWeek.get(w) || []).slice().reverse();
-      // The trail is a highlight reel, not the full record — every
-      // detected milestone still shows on /milestones.html; here, cap
-      // per week and favour the shortest (usually punchiest) labels so
-      // one wordy week can't stack up a wall of signposts.
-      const weekMilestones = milestones
-        .filter((m) => inWeek(w, m.date))
-        .sort((a, b) => a.label.length - b.label.length)
-        .slice(0, 2);
-      const signposts = weekMilestones.map((m) => `<span class="signpost">🪧 ${escapeHtml(m.label)}</span>`).join(' ');
-      // Beat 3: the newest week answers "where are we?" at a glance.
-      const pin = i === 0 ? '<span class="you-are-here">📍 Start here</span> ' : '';
-      const body = weekEntries.length
-        ? `<div class="week-entries">${weekEntries.map((e) => patchHtml(e, { fav: e.featured })).join('')}</div>`
-        : '<p class="quiet-week">A quiet week on the trail. No posts.</p>';
-      const connector = i === 0 ? '' : connectorSvg(side);
-      sections.push(`${connector}<section class="week-stop side-${side}">
-    <div class="waypoint">
-      <span class="waypoint-badge">${w}</span>
-      <div><h2 class="waypoint-title">Week ${w}<span class="waypoint-dates">${weekRangeLabel(w)}</span></h2>${pin}${signposts}</div>
+    // One stop per post (owner decision, 29 Dec 2026, replacing the
+    // week waypoints: with one post in most weeks, a stop per week was a
+    // small card in a screen of empty space). The newest TRAIL_STOPS
+    // posts, newest first, so you land on today and scrolling walks you
+    // back. Cards alternate sides; the gold date badge on the other side
+    // is the point the path runs through. journey.js draws that path
+    // from the badges' real positions, so nothing here knows any
+    // geometry. A post's own milestone rides along as a signpost: the
+    // owner's landmark if the day has one, else the shortest detected
+    // first. Anniversaries no longer show here (they are not tied to a
+    // post); they are all on /milestones.html.
+    const stops = entries.slice(-TRAIL_STOPS).reverse();
+    const sections = stops.map((e, i) => {
+      const side = i % 2 === 0 ? 'right' : 'left';
+      const date = new Date(`${e.date}T00:00:00Z`);
+      const mon = date.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }).toUpperCase();
+      const own = milestones
+        .filter((m) => m.date === e.date)
+        .sort((x, y) => (x.auto ? 1 : 0) - (y.auto ? 1 : 0) || x.label.length - y.label.length)[0];
+      const signpost = own ? `<span class="signpost">🪧 ${escapeHtml(own.label)}</span>` : '';
+      const pin = i === 0 ? '<span class="you-are-here">📍 Start here</span>' : '';
+      return `<section class="stop stop--${side}">
+    <div class="stop-mark">
+      <span class="stop-badge"><b>${date.getUTCDate()}</b>${mon}</span>
+      <span class="stop-week">Week ${weekIndex(e.date)}</span>
+      ${pin}${signpost}
     </div>
-    ${body}
-  </section>`);
-    }
+    ${patchHtml(e, { fav: e.featured, calm: true })}
+  </section>`;
+    });
 
     const featured = entries.filter((e) => e.featured).reverse();
     const shelf = featured.length
-      ? `<div class="fav-shelf">
+      ? `<div class="fav-shelf" id="favourites">
     <h2>${favBowSvg()} Favourite spots</h2>
     <p class="fav-note">Hand-picked by Annie's owner.</p>
     <ul class="patch-grid">${featured.map((e) => `<li>${patchHtml(e, { fav: true })}</li>`).join('')}</ul>
@@ -1232,10 +1155,11 @@ function buildTrail(entries, milestones) {
       : '';
 
     content = `<div class="trail">
+  <div class="trail-walk">
   ${sections.join('\n  ')}
+  </div>
   <a class="archive-link" href="/journal/archive/">Wander further back →</a>
   ${shelf}
-  ${newsletterCardHtml()}
   <div class="random-day" data-random hidden>
     <p class="random-day-hint">Feeling lucky? Pick a month to draw from, or leave it on any.</p>
     <select aria-label="Filter by month" data-random-month><option value="">Any month</option></select>
@@ -1283,7 +1207,7 @@ function buildArchive(entries) {
     const html = renderPage({
       title: 'Archive',
       content,
-      activePath: '/',
+      activePath: '/journal/archive/',
       bodyClass: 'page-album',
       description: `Every day of Annie's journal, month by month. ${monthLabel(key)} and the rest of the record.`,
       canonical: key === monthKeys[0] ? '/journal/archive/' : `/journal/archive/${key}/`,

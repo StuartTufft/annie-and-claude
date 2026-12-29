@@ -73,7 +73,7 @@ Kowalski bar"). The site is built to pass them:
    below the ~0.2Hz vestibular-trigger band the Apple skill warns about.
    Don't speed it up past ~30s cycles.
 8. Delight budget: the badge bow ties itself once per load; the pup trots
-   only while scrolling; the home medallion's halo breathes on a 7s cycle
+   only while scrolling (and on home walks the path, see "the walk"); the home medallion's halo breathes on a 7s cycle
    (background layer, `transform`/`opacity`, stilled under reduced motion).
    That's the whole budget — resist adding more.
 
@@ -84,7 +84,8 @@ Kowalski bar"). The site is built to pass them:
 complete with JS off** (trail visible, stamps visible; only the pup and
 the random-day button are JS-only, and both are decoration).
 
-- Reveal: `IntersectionObserver` adds `.seen` to `.week-stop`s.
+- Reveal: `IntersectionObserver` adds `.seen` to a post's photos.
+- The walk on home: path, pup and waking stops (see "the walk" below).
 - Pup: `.trotting` while scrolling (2-frame leg swap), `.facing-left` on
   scroll-up. It's a *stylised generic puppy*, deliberately not a portrait
   of Annie.
@@ -181,28 +182,64 @@ the random-day button are JS-only, and both are decoration).
   - Design lineage: Headspace/Calm's *structure* (rounded everything, soft
     colour-matched shadows, slow breathing motion) with Hedgerow's palette
     — deliberately not Headspace's peach/coral.
-- Trail (on `/`) = last 4 weeks (`TRAIL_WEEKS` in build.js), weeks
-  counted from homecoming `2026-08-21` (`HOME_DATE_UTC`). Waypoints
-  alternate sides; dashed connector SVGs with paw prints between them.
-  Quiet weeks say so honestly.
-  - **Newest first** (owner decision, Aug 2026): you land on today and
-    scrolling down walks you back through her puppyhood, so "Wander
-    further back →" at the bottom continues the direction of travel
-    instead of reversing it. Weeks descend and days within a week
-    descend. The Milestones page stays oldest-first on purpose — it's a
-    life record read forward, not a feed.
-  - **Skipping-stone rule** (learned the hard way, Aug 2026): a week's
-    patches are laid ONE PER STEP down a winding path — an 8-step
-    `nth-child` meander in `.week-entries`, mirrored on right-side weeks
-    so the connector hands the path over. They must never wrap into
-    rows or a cluster: the first patchwork pass did exactly that and the
-    owner rejected it flat ("just pictures on a long page"). The zigzag
-    of steps IS the journey; if the trail ever reads as a grid, this has
-    regressed. Desktop steps overlap −30px vertically; mobile steps
-    don't overlap at all (compressed offsets would cover the titles). Milestone signposts (🪧 pills) attach to
-  their week — capped at 2 per week, shortest labels first, so one wordy
-  week can't wall-of-text the trail (the full list still lives on
-  `/milestones.html`).
+- Trail (on `/`) = **the walk: one stop per post** (owner decision,
+  29 Dec 2026, replacing the week waypoints and the skipping-stone
+  meander). The old trail hung posts off week stops; once posting slowed
+  to about one a week, every stop was a 140px card in a screen of empty
+  space, in a 700px column on a 1440px monitor. The owner's verdict:
+  "the idea is right but the execution is wrong, it is too spread out",
+  and "make more use of the width".
+  - build.js emits the newest 8 posts (`TRAIL_STOPS`), newest first, as
+    `.stop` rows inside `.trail-walk`. A row is two columns: a big
+    patch card (`patchHtml` with `calm: true`, half tilt) on one side
+    and a `.stop-mark` on the other: gold date badge, "Week N", the
+    "Start here" pin on the newest, and at most one signpost (that
+    post's own milestone: the owner's landmark if the day has one, else
+    the shortest detected first). Sides alternate, so the badges zigzag
+    across the full column. Anniversaries are no longer on the trail.
+  - **journey.js draws the path**, from the badges' measured positions:
+    the launch curve first (the static launch SVG is hidden while the
+    script runs and its `d` is reused, scaled into place), then a tight
+    S between each pair of badges that crosses the page in the gap
+    between rows, ending at "Wander further back". Because it is
+    measured, layout changes in CSS need no geometry changes anywhere.
+    It re-measures on load, on font load and on resize.
+  - **Three scroll-driven effects** (owner picked all three, 29 Dec
+    2026, a deliberate addition to the motion budget): the pup walks the
+    path, held about 58% down the window and facing the way it is
+    moving; the dotted line and paws are uncovered only as far as the
+    reader has got (it never un-draws, so scrolling back up walks the
+    pup back over drawn path); each stop wakes as the pup reaches its
+    row (card up from 0.93 scale and 0.8 opacity with a small overshoot,
+    badge from sage to gold). The pup is the template's own `.pup`,
+    moved into `.trail-walk`; on every other page it stays in its
+    corner. It sits under the badges (z-index) so it never hides a date.
+  - Reduced motion: whole path drawn, every stop awake, pup parked at
+    the start. No JS: no line and no pup, the static launch drawing
+    shows, and the cards and badges are the whole trail.
+  - Phones (640px and under): the badge column narrows to a 30% strip
+    and the card takes the rest; same alternation, same path.
+  - The trailhead sign carries two shortcuts, "My favourite spots"
+    (jumps to the shelf) and "Surprise me" (a random post, no month
+    filter). Both features used to be findable only at the very bottom.
+    "Every day" in the nav is the archive, for the same reason.
+  - **Newest first** still holds (owner decision, Aug 2026): you land on
+    today and scrolling walks you back. Milestones stays oldest-first.
+- **Desktop scale** (owner request, 29 Dec 2026, "about 150%"): the
+  header, `main` and the footer are zoomed as whole regions, 1.22 from
+  1100px wide and 1.5 from 1400px, at the foot of style.css. Everything
+  is still authored at its original size and grows together. The hills,
+  the lightbox and the corner pup are outside those regions and keep
+  their own size. Anything that measures the page in script has to work
+  in layout pixels, not screen pixels (see `k` in the walk code). A lone
+  portrait photo in a post gets a narrower mount (`data-tall`), or at
+  this scale it runs taller than the window.
+- **Testing this without a person scrolling**: headless Edge driven over
+  the DevTools protocol (launch with `--remote-debugging-port`, then
+  `Emulation.setDeviceMetricsOverride`, scroll with `Runtime.evaluate`,
+  `Page.captureScreenshot`) gives real scrolled screenshots at any
+  width, with the scroll effects in the state a visitor would see.
+  Checked at 360, 390, 768, 1024, 1280, 1440 and 1920.
 
 ### "How Claude helps" — the experiment's own page
 
@@ -302,38 +339,6 @@ in — and rows sharing a date draw from it round-robin. A date with no
 photos anywhere gets no thumb; never borrow from another day. Compact
 gold rows use a smaller 48px thumb.
 - Archive = monthly scrapbook pages with folder tabs.
-
-### The postcard — the newsletter sign-up
-
-At the foot of the trail, between the favourites shelf and the sign-off:
-a card with a perforated stamp on the left, the pup sitting inside it,
-one line of copy and one moss pill button. It reuses the shelf's card
-treatment exactly (`--card`, `--line`, `--radius-card`,
-`--shadow-soft`), so it reads as another shelf rather than an advert.
-
-It ships as a link-out (owner's call, Aug 2026: "do not lose the cute
-style by embedding this button"). The button is the site's own pill, in
-the site's own type and palette, and Beehiiv only owns the page it lands
-on. The inline iframe is built and one line away in `NEWSLETTER` if that
-trade ever looks worth making.
-
-Three things about it are deliberate:
-
-- **It renders only when wired.** `NEWSLETTER` in `generator/build.js`
-  holds the publication; with both `href` and `embed` null the card is
-  absent from the HTML entirely, not hidden with CSS.
-- **One ask, one place.** No pop-up, no interstitial, no sticky bar, no
-  repeat in the footer or the nav. Someone who scrolls the whole trail
-  gets asked once, at the end.
-- **The stamp's perforation is a dotted border** offset outside the
-  face, not an image or a mask. It tilts −3°, which is the same
-  scrapbook logic as the patches: nothing on this site sits perfectly
-  square.
-
-The iframe variant (Beehiiv's inline form) has both dimensions set
-explicitly. An iframe with no width, height or aspect-ratio falls back
-to the CSS replaced-element default of 300×150 and collapses, which is
-the same trap the Instagram embed hit.
 
 ### Patches — journal entries as scrapbook cuttings
 

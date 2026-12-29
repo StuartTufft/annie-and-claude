@@ -44,21 +44,27 @@ this file doesn't answer.
   gap with something plausible. This applies to placeholder/demo content
   too: don't fabricate a fake journal entry to "show what it'd look like" —
   build and test with throwaway fixtures, then remove them before committing.
-  **One narrow carve-out**, the newsletter (owner decision, Aug 2026): it
-  is written in Annie's voice, so her opinions and reactions are invented
-  by definition. Her *days* are not. Every event, person, place and
-  outcome in an issue must trace to a journal entry already published on
-  the site. Nothing else about this rule moves; see
-  `.claude/skills/newsletter/references/voice.md` for where the line sits.
+  This rule now has no exceptions: the newsletter, which was the one narrow
+  carve-out, was dropped in Dec 2026.
 - **Location is part of the story, not a secret.** The Malvern Hills, the
   town, the park, the shop, the pub, the view from the top: name them
   freely and put them in captions (owner decision, Sep 2026, reversing
   the earlier "never narrower than the Malverns" rule, which was holding
-  back exactly the photos that make the story feel like somewhere). What
-  stays out is personal identifying information: no exact address or
-  postcode, no phone numbers, no surnames, and nothing that maps out
-  when the house is reliably empty. If a draft contains any of that,
-  flag it and hold the post rather than publish around it.
+  back exactly the photos that make the story feel like somewhere).
+  **People and the house are fine too** (owner decision, Dec 2026):
+  friends and family can be recognisable in photos and called by their
+  first name, and the house can appear in shot. The site is a personal
+  record shared with people who know her, and the previous caution was
+  holding back the photos with other people in them, which is most of
+  the good ones.
+  What still stays out is the contactable, lookup-able stuff: no exact
+  address or postcode, no phone numbers, no surnames, no email
+  addresses. If a draft contains any of that, flag it and hold the post
+  rather than publish around it.
+  Worth knowing when deciding what goes up: the site is public and
+  indexed, not a private share. That is a deliberate owner decision
+  (reaffirmed Dec 2026), not an oversight, so do not re-raise it. Just
+  do not let a surname or a postcode through.
 - **No framework.** The site is a small, hand-rolled Markdown → HTML
   generator in `generator/build.js` (Node, `marked` + `gray-matter`, no
   other dependencies). Keep it short enough to read end to end. Don't reach
@@ -71,17 +77,13 @@ this file doesn't answer.
   is allowed, but only there: it lives in the `social` skill, it reads
   Instagram's own insights in the app, and it never puts a counter, a
   tracker or a share widget into `dist/`.
-  The newsletter is the second exception, on the same terms (owner
-  decision, Aug 2026): Beehiiv counts its own opens and clicks, and that
-  stays inside Beehiiv's dashboard. The only thing it is allowed to put
-  on the site is the sign-up card at the foot of the trail. No pixel, no
-  counter, no subscriber number, no "join 200 others", and no second ask
-  anywhere else on the site.
-- **Geotag the places, never the house.** The hills, the park, the town,
-  the coffee shop: tag them freely, they are the story. Never geotag the
-  house itself or the street, and never the same doorstep spot on a
-  repeating schedule. Place names are welcome on the site now (see the
-  rule above); a geotag on the home address is still an address.
+  Instagram is now the only exception. The newsletter was the second one
+  and it was dropped in Dec 2026, so nothing on the site counts anything.
+- **Geotag the places, not a precise home address.** The hills, the
+  park, the town, the coffee shop: tag them freely, they are the story.
+  Photos of the house are fine (see the rule above), but do not attach a
+  pin on the house itself to a post, because a map pin is an address in
+  a way a photo of a front door is not.
 
 ## How the site actually works
 
@@ -106,8 +108,9 @@ generator/
                           THE HOME PAGE IS THE JOURNAL (owner decision, Aug
                           2026): / is the cover (medallion + a few lines from
                           home.md) with the "journey trail" straight under it —
-                          the last 4 weeks of entries as waypoints on a winding
-                          path (weeks count from homecoming, 2026-08-21), plus
+                          the newest 8 posts as stops on one winding path the
+                          pup walks as you scroll (owner decision, Dec 2026,
+                          replacing week waypoints; see DESIGN.md), plus
                           the "favourite spots" shelf of posts flagged
                           featured: true. /journal/ is just a redirect to /;
                           posts keep their /journal/<slug>/ URLs and the
@@ -115,10 +118,6 @@ generator/
                           /journal/archive/. Also emits /static/entries.json,
                           the manifest behind the random-day button.
   template.html           the one shared page template ({{title}}, {{pageTitle}}, {{date}}, {{nav}}, {{content}}, {{bodyClass}})
-newsletter/
-  cards.js                renders email-safe post cards for an issue (run by hand)
-  ledger.md               issues sent, and the cutoff the next one counts from
-  queue/YYYY-MM-DD.md     a drafted issue, waiting on the owner
 .github/workflows/deploy.yml   builds and deploys dist/ to GitHub Pages on every push to main
 ```
 
@@ -139,14 +138,6 @@ post with no images falls back to a paw-print placeholder.
 
 Instagram posts drawn from these entries are the `social` skill
 (`.claude/skills/social/SKILL.md`). It never touches `src/`.
-
-The fortnightly newsletter is the `newsletter` skill
-(`.claude/skills/newsletter/SKILL.md`): a short letter in Annie's own
-voice, built from entries already on the site, sent through Beehiiv. It
-never touches `src/` and it never sends anything; the owner reads every
-issue and presses send. The sign-up card on the home page is wired by
-the `NEWSLETTER` constant in `generator/build.js` and renders only once
-that points at a real publication.
 
 The visual system (palette, type, motion rules, the pup sprite, what's
 deliberate and why — including that the site is **light theme only**, an
@@ -185,7 +176,6 @@ push, or the Action will succeed but nothing will go live.
 | Journal posts | Arrive pre-drafted and pre-approved from the private repo's pipeline | As often as they're given |
 | Weekly rollups | Same — arrive pre-drafted | Weekly, once the private repo's review cadence produces them |
 | Lessons (`src/lessons/*.md`) | Owner-dictated insight, Claude tidies the prose only — the substance is never invented | As they're learned |
-| Newsletter (`newsletter/queue/`) | Assembled by the `newsletter` skill from already-published journal entries, in Annie's voice. Never touches `src/`; the owner pastes it into Beehiiv and presses send | Fortnightly, Sundays |
 | Milestones (`src/milestones.md`) | Auto-detected by rule from already-approved journal posts (homecoming/weekly anniversaries from the calendar; any sentence containing "first", quoted verbatim, linked to its post) — see `DESIGN.md`. Owner can also add hand-written entries to `src/milestones.md` for anything that never appeared in a post | Live; runs on every build, no per-post action needed |
 
 ## Writing

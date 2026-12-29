@@ -8,6 +8,7 @@
 /* ------------------------------------------------------------------ */
 
 :root {
+  --trail-w: 800px; /* the walk and the launch path share this column */
   --paper: #f4f3e7;
   --card: #fbfaf1;
   --stamp-face: #fffef6;
@@ -302,6 +303,11 @@ article iframe[src*="drive.google.com"] {
   cursor: zoom-in;
 }
 
+/* A portrait photo on its own would fill the column and run taller than
+   the window, so it gets a narrower mount, centred. In a spread the grid
+   already sizes it. */
+article > .snap:has(img[data-tall]) { max-width: 430px; margin-left: auto; margin-right: auto; }
+
 .snap figcaption {
   font-size: 0.85rem;
   line-height: 1.5;
@@ -525,7 +531,7 @@ main article > h1:empty { display: none; }
      instead of trailing off into the right margin. */
 .hero-launch {
   position: relative;
-  max-width: 700px;
+  max-width: var(--trail-w);
   margin: -8px auto 0;
 }
 .launch-path { display: block; width: 100%; height: auto; }
@@ -599,6 +605,41 @@ main article > h1:empty { display: none; }
   margin: 0;
   text-wrap: pretty;
 }
+/* Two shortcuts to the fun, on the sign itself (29 Dec 2026): the
+   favourites shelf and the random day both used to be findable only by
+   scrolling to the very bottom. */
+.trailhead-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 14px 0 0;
+}
+.trailhead-links a,
+.trailhead-links button {
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+  color: var(--moss-deep);
+  background: var(--moss-soft);
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: transform 120ms var(--ease-out);
+}
+.trailhead-links button { background: #f6e6c4; color: var(--gold-ink); }
+.trailhead-links a:active,
+.trailhead-links button:active { transform: scale(0.96); }
+@media (hover: hover) and (pointer: fine) {
+  .trailhead-links a:hover,
+  .trailhead-links button:hover { transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+.fav-shelf { scroll-margin-top: 24px; }
+
 .trailhead-post {
   width: 8px;
   height: 52px;
@@ -776,7 +817,7 @@ main article > h1:empty { display: none; }
 /* The journey trail: the last few weeks as a winding path            */
 /* ------------------------------------------------------------------ */
 
-.trail { max-width: 700px; margin: 0 auto; }
+.trail { max-width: var(--trail-w); margin: 0 auto; }
 
 .trail-intro {
   color: var(--ink-muted);
@@ -832,64 +873,156 @@ main article > h1:empty { display: none; }
   .random-day button:hover { transform: translateY(-2px); }
 }
 
-.week-stop { position: relative; }
+/* ------------------------------------------------------------------ */
+/* The walk: one stop per post (29 Dec 2026, replacing week waypoints). */
+/*                                                                      */
+/* Each stop is a two-column row: a big card on one side, and on the    */
+/* other a gold date badge with whatever hangs off it (week, the Start  */
+/* here pin, a milestone signpost). Sides alternate and rows overlap a  */
+/* little, so the badges zigzag across the full width. journey.js       */
+/* measures the badges and draws one dotted path through them, then     */
+/* walks the pup along it as you scroll. Without JS there is no line    */
+/* and no pup: the cards and badges are the whole trail and still read. */
+/* ------------------------------------------------------------------ */
 
-/* JS-enhanced reveal: base state (no JS) is fully visible. */
-.js .week-stop { opacity: 0; transform: translateY(14px); }
-.js .week-stop.seen {
-  opacity: 1;
-  transform: none;
-  transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out);
+.trail-walk { position: relative; padding: 4px 0 84px; }
+
+.walk-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
-
-.trail-connector { display: block; width: 100%; height: 84px; }
-.trail-connector path {
+.walk-dots {
   fill: none;
   stroke: var(--moss);
-  stroke-width: 5;
+  stroke-width: 4;
   stroke-linecap: round;
   stroke-dasharray: 1 16;
-  opacity: 0.7;
+  opacity: 0.6;
+}
+.walk-line .paw { fill: var(--moss); opacity: 0.45; }
+/* Same trick as the launch path used: the dots cannot animate their own
+   dash, so a fat solid stroke in a mask uncovers them. journey.js sets
+   its dashoffset from how far the reader has scrolled. */
+.walk-reveal-line { fill: none; stroke: #fff; stroke-width: 60; stroke-linecap: round; }
+
+.stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+}
+.stop + .stop { margin-top: 44px; } /* the path crosses the page in this gap */
+.stop-mark { grid-row: 1; }
+.stop--right .stop-mark { grid-column: 1; }
+.stop--right .patch { grid-column: 2; grid-row: 1; }
+.stop--left .stop-mark { grid-column: 2; }
+.stop--left .patch { grid-column: 1; grid-row: 1; }
+
+.stop-mark {
+  position: relative;
+  z-index: 4; /* above the pup, so it trots behind the badge, not over the date */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  text-align: center;
 }
 
-.paw { fill: var(--moss-deep); opacity: 0.35; }
-.js .week-stop .paw { opacity: 0; }
-.js .week-stop.seen .paw { opacity: 0.35; transition: opacity 300ms var(--ease-out); }
-.js .week-stop.seen .paw:nth-of-type(2) { transition-delay: 120ms; }
-.js .week-stop.seen .paw:nth-of-type(3) { transition-delay: 240ms; }
-
-.waypoint { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-
-.waypoint-badge {
-  width: 58px;
-  height: 58px;
+.stop-badge {
+  width: 78px;
+  height: 78px;
   border-radius: 50%;
   background: var(--gold);
   color: var(--gold-ink);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.15rem;
-  display: grid;
-  place-items: center;
-  border: 3px solid var(--stamp-face);
+  border: 4px solid var(--stamp-face);
   box-shadow: var(--shadow-soft);
-  flex-shrink: 0;
-}
-
-.waypoint-title {
+  display: grid;
+  place-content: center;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.25rem;
-  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.09em;
+  line-height: 1.05;
+}
+.stop-badge b { display: block; font-size: 1.6rem; letter-spacing: 0; }
+
+/* The path runs straight through the badge and on under these, so each
+   label carries its own paper to keep the dots from striking it out. */
+.stop-week {
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  background: var(--paper);
+  border-radius: 999px;
+  padding: 2px 12px;
+}
+.stop .you-are-here { background: #f6e6c4; }
+.stop .signpost {
+  border-radius: 16px;
+  max-width: 27ch;
+  line-height: 1.35;
+  text-align: left;
+  align-items: flex-start;
 }
 
-.waypoint-dates {
-  display: block;
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 0.82rem;
+.stop .patch {
+  width: min(360px, 94%);
+  justify-self: center;
+  gap: 12px;
+  padding: 15px 15px 18px;
+}
+.stop .patch-photo { aspect-ratio: 4 / 3; border-radius: 6px; }
+.stop .patch-title { font-family: var(--font-display); font-size: 1.14rem; line-height: 1.25; }
+.stop .patch-date { display: none; } /* the badge carries the date here */
+.stop .patch-tape { width: 88px; height: 26px; top: -12px; }
+.stop .patch .fav-bow { width: 38px; height: 27px; top: -11px; right: -10px; }
+
+/* A stop wakes up when the pup reaches it: the card comes up to full
+   size with a small overshoot and the badge turns gold. Armed only by
+   journey.js (.js-walk), so with no script every stop is simply there. */
+.js-walk .stop .patch {
+  transition: opacity 300ms var(--ease-out),
+    transform 440ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 180ms var(--ease-out);
+}
+.js-walk .stop:not(.arrived) .patch {
+  opacity: 0.8;
+  transform: rotate(var(--rot, 0deg)) scale(0.93);
+}
+.js-walk .stop .stop-badge {
+  transition: transform 440ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 300ms var(--ease-out);
+}
+.js-walk .stop:not(.arrived) .stop-badge {
+  transform: scale(0.78);
+  background: var(--moss-soft);
   color: var(--ink-muted);
 }
+.js-walk .launch-path { visibility: hidden; } /* the walk redraws it, pup and all */
+
+/* The pup on the path. journey.js lifts it out of its fixed corner into
+   .trail-walk and places it with a transform. */
+.pup.pup--walking {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: auto;
+  width: 84px;
+  z-index: 3;
+  will-change: transform;
+}
+.pup--walking.trotting { animation: none; }
+.pup--walking.trotting svg { animation: pup-hop 360ms ease-in-out infinite; }
+@keyframes pup-hop {
+  0%, 100% { transform: none; }
+  50% { transform: translateY(-3px); }
+}
+
 
 .signpost {
   display: inline-flex;
@@ -1149,47 +1282,6 @@ main article > h1:empty { display: none; }
 .milestone-item:nth-child(3n) .milestone-photo { border-color: var(--moss-soft); }
 .milestone-item:nth-child(3n+1) .milestone-photo { border-color: #f7e6ea; }
 
-/* The skipping-stone rule: a week's patches are laid ONE PER STEP down a
-   winding path — never a wrapped row or grid. Each patch offsets further
-   across the trail then wanders back, and overlaps the previous one a
-   little vertically, so a week reads as stones skipped across a stream.
-   If you ever see the trail as neat rows of pictures, this is what
-   regressed. */
-.week-entries {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 26px 0 10px;
-}
-
-.week-entries .patch { margin-top: -30px; }
-.week-entries .patch:first-child { margin-top: 0; }
-
-/* An 8-step meander: out to the far bank and back. Cycle repeats for
-   longer weeks. Offsets fit 700px trail minus the widest patch. */
-.week-entries .patch:nth-child(8n+1) { margin-left: 0; }
-.week-entries .patch:nth-child(8n+2) { margin-left: 165px; }
-.week-entries .patch:nth-child(8n+3) { margin-left: 330px; }
-.week-entries .patch:nth-child(8n+4) { margin-left: 480px; }
-.week-entries .patch:nth-child(8n+5) { margin-left: 340px; }
-.week-entries .patch:nth-child(8n+6) { margin-left: 175px; }
-.week-entries .patch:nth-child(8n+7) { margin-left: 20px; }
-.week-entries .patch:nth-child(8n)   { margin-left: 210px; }
-
-/* Right-side weeks skip the same path mirrored, so the meander picks up
-   where the connector hands it over. */
-.week-stop.side-right .week-entries .patch:nth-child(8n+1) { margin-left: 480px; }
-.week-stop.side-right .week-entries .patch:nth-child(8n+2) { margin-left: 315px; }
-.week-stop.side-right .week-entries .patch:nth-child(8n+3) { margin-left: 150px; }
-.week-stop.side-right .week-entries .patch:nth-child(8n+4) { margin-left: 0; }
-.week-stop.side-right .week-entries .patch:nth-child(8n+5) { margin-left: 140px; }
-.week-stop.side-right .week-entries .patch:nth-child(8n+6) { margin-left: 305px; }
-.week-stop.side-right .week-entries .patch:nth-child(8n+7) { margin-left: 460px; }
-.week-stop.side-right .week-entries .patch:nth-child(8n)   { margin-left: 270px; }
-
-.week-stop.side-right .waypoint { justify-content: flex-end; }
-.week-stop.side-right .waypoint { flex-direction: row-reverse; text-align: right; }
-
 .quiet-week {
   color: var(--ink-muted);
   font-size: 0.9rem;
@@ -1198,7 +1290,9 @@ main article > h1:empty { display: none; }
 }
 
 .archive-link {
-  display: inline-block;
+  display: table; /* shrink to fit and centre: the path walks into it */
+  margin-left: auto;
+  margin-right: auto;
   font-weight: 800;
   font-size: 0.92rem;
   text-decoration: none;
@@ -1240,116 +1334,6 @@ main article > h1:empty { display: none; }
 .fav-bow { width: 22px; height: 16px; flex-shrink: 0; }
 .fav-bow path { fill: var(--bow); }
 .fav-bow circle { fill: var(--bow-knot); }
-
-/* ------------------------------------------------------------------ */
-/* The postcard — the newsletter sign-up at the foot of the trail      */
-/*                                                                     */
-/* A card, a perforated stamp with the pup sitting in it, one line and  */
-/* one button. build.js only emits it once NEWSLETTER is wired to a     */
-/* publication, so until then it is absent from the page entirely.      */
-/* ------------------------------------------------------------------ */
-
-.postcard {
-  display: flex;
-  gap: 22px;
-  align-items: flex-start;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-soft);
-  padding: 22px 26px 24px;
-  margin-top: 44px;
-}
-
-/* The stamp edge is a dotted border sitting just outside the face, so it
-   reads as perforation without needing an image or a gradient trick. */
-.postcard-stamp {
-  position: relative;
-  flex: 0 0 96px;
-  width: 96px;
-  height: 96px;
-  background: var(--stamp-face);
-  border-radius: 6px;
-  transform: rotate(-3deg);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 6px;
-}
-
-.postcard-perf {
-  position: absolute;
-  inset: -5px;
-  border: 2px dotted var(--line);
-  border-radius: 9px;
-}
-
-.postcard-pup { width: 78px; height: auto; }
-
-.postcard-body { flex: 1 1 auto; min-width: 0; }
-.postcard-body h2 { margin: 0 0 4px; font-size: 1.2rem; }
-
-.postcard-note {
-  color: var(--ink-muted);
-  font-size: 0.9rem;
-  margin: 0 0 14px;
-  max-width: 46ch;
-}
-
-.postcard-go {
-  display: inline-block;
-  font-family: var(--font-body);
-  font-size: 0.88rem;
-  font-weight: 800;
-  color: #fff;
-  background: var(--moss);
-  border-radius: 999px;
-  padding: 10px 20px;
-  text-decoration: none;
-  box-shadow: var(--shadow-soft);
-  transition: transform 120ms var(--ease-out);
-}
-
-.postcard-go:active { transform: scale(0.96); }
-
-@media (hover: hover) and (pointer: fine) {
-  .postcard-go:hover { transform: translateY(-2px); }
-}
-
-/* Beehiiv's embed is an iframe with no intrinsic size, and an iframe
-   with no width, height or aspect-ratio falls back to the CSS default
-   replaced-element size of 300x150 and collapses — the same trap the
-   Instagram embed hit. Both dimensions are therefore set explicitly.
-   The height is generous on purpose: their form is one row on desktop
-   and wraps to two on narrow screens, and a short iframe clips the
-   button instead of scrolling to it. */
-.postcard-embed { max-width: 420px; }
-
-.postcard-embed iframe {
-  display: block;
-  width: 100%;
-  height: 82px;
-  border: 0;
-  margin: 0;
-  color-scheme: light;
-}
-
-.postcard-small {
-  color: var(--ink-muted);
-  font-size: 0.78rem;
-  margin: 12px 0 0;
-}
-
-@media (max-width: 560px) {
-  .postcard {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 16px;
-  }
-  .postcard-note { max-width: none; }
-  .postcard-embed { max-width: none; width: 100%; }
-}
 
 /* ------------------------------------------------------------------ */
 /* Patches — journal entries as scrapbook cuttings                     */
@@ -1624,8 +1608,9 @@ main article > h1:empty { display: none; }
   .bow { animation: none; opacity: 1; }
   main article { animation: none; opacity: 1; }
   .patch-grid li { animation: patch-fade 200ms ease forwards; }
-  .js .week-stop { opacity: 1; transform: none; }
   .pup.trotting { animation: none; }
+  .pup--walking.trotting svg { animation: none; }
+  .js-walk .stop .patch, .js-walk .stop .stop-badge { transition: none; }
   .pup.trotting .legs-a, .pup.trotting .legs-b { animation: none; }
   /* Photos: keep the album tilt, drop the travel. */
   .js .snap { opacity: 1; transform: rotate(var(--tilt)); }
@@ -1635,9 +1620,8 @@ main article > h1:empty { display: none; }
      moving on press and hover. */
   .patch:active, .patch:hover { transform: rotate(var(--rot, 0deg)); }
   .site-nav a:active, .random-day button:active,
-  .archive-link:active, .postcard-go:active { transform: none; }
-  .random-day button:hover, .archive-link:hover,
-  .postcard-go:hover { transform: none; }
+  .archive-link:active { transform: none; }
+  .random-day button:hover, .archive-link:hover { transform: none; }
   /* The medallion stops breathing; the halo stays, just still. */
   .cover-glow { animation: none; opacity: 1; }
   .cover-medallion:hover { transform: none; }
@@ -1669,31 +1653,45 @@ main article > h1:empty { display: none; }
   .patch-grid { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 20px 14px; }
   .patch, .patch--big { width: 132px; }
   .patch-tape { width: 44px; height: 16px; }
-  /* Narrow stream, same skipping stones: the meander compresses to
-     percentage offsets so no step leaves the viewport. No vertical
-     overlap here — the compressed steps aren't wide enough to clear the
-     previous patch, so overlap would sit on its title. */
-  .week-entries .patch { margin-top: 10px; }
-  .week-entries .patch:first-child { margin-top: 0; }
-  .week-entries .patch:nth-child(8n+1) { margin-left: 0; }
-  .week-entries .patch:nth-child(8n+2) { margin-left: 22%; }
-  .week-entries .patch:nth-child(8n+3) { margin-left: 44%; }
-  .week-entries .patch:nth-child(8n+4) { margin-left: 56%; }
-  .week-entries .patch:nth-child(8n+5) { margin-left: 40%; }
-  .week-entries .patch:nth-child(8n+6) { margin-left: 20%; }
-  .week-entries .patch:nth-child(8n+7) { margin-left: 2%; }
-  .week-entries .patch:nth-child(8n)   { margin-left: 28%; }
-  .week-stop.side-right .week-entries .patch:nth-child(8n+1) { margin-left: 56%; }
-  .week-stop.side-right .week-entries .patch:nth-child(8n+2) { margin-left: 36%; }
-  .week-stop.side-right .week-entries .patch:nth-child(8n+3) { margin-left: 16%; }
-  .week-stop.side-right .week-entries .patch:nth-child(8n+4) { margin-left: 0; }
-  .week-stop.side-right .week-entries .patch:nth-child(8n+5) { margin-left: 18%; }
-  .week-stop.side-right .week-entries .patch:nth-child(8n+6) { margin-left: 38%; }
-  .week-stop.side-right .week-entries .patch:nth-child(8n+7) { margin-left: 54%; }
-  .week-stop.side-right .week-entries .patch:nth-child(8n)   { margin-left: 30%; }
+  /* The walk on a phone: the badge column narrows to a strip and the
+     card takes the rest, still swapping sides so the path still winds. */
+  .stop--right { grid-template-columns: 30% 1fr; }
+  .stop--left { grid-template-columns: 1fr 30%; }
+  .stop + .stop { margin-top: 22px; }
+  .stop-mark { padding: 0 2px; gap: 6px; }
+  .stop-badge { width: 58px; height: 58px; border-width: 3px; font-size: 0.6rem; }
+  .stop-badge b { font-size: 1.2rem; }
+  .stop-week { font-size: 0.7rem; padding: 1px 8px; }
+  .stop .signpost, .stop .you-are-here { font-size: 0.68rem; padding: 5px 8px; gap: 4px; }
+  .stop .patch { width: 100%; padding: 10px 10px 13px; gap: 9px; }
+  .stop .patch-title { font-size: 0.98rem; }
+  .stop .patch-tape { width: 60px; height: 20px; top: -9px; }
+  .pup.pup--walking { width: 58px; }
   .pup { width: 68px; left: 10px; }
   .cover-pup-peek { width: 56px; bottom: 10px; right: 12px; }
   .milestone-photo { width: 44px; height: 44px; }
   .milestone-timeline::before { left: 17px; }
   .milestone-mark { width: 34px; height: 34px; }
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Desktop scale (owner request, 29 Dec 2026: "about 150%").           */
+/* Everything above is designed at phone-and-small-laptop size, and on */
+/* a real monitor it sat in the middle of the screen looking like a    */
+/* phone page. Rather than re-derive every px value twice, the three   */
+/* page regions are zoomed as a whole, so the hero, the walk, a post's */
+/* text and its photos all grow together and keep their proportions.   */
+/* The backdrop hills, the lightbox and the corner pup sit outside     */
+/* these three and stay at their own size on purpose.                  */
+/* Steps are chosen so the 860px column never outgrows the window.     */
+/* ------------------------------------------------------------------ */
+@media (min-width: 1100px) {
+  .site-header, main, .site-footer { zoom: 1.22; }
+  /* Grown, the hero's top air would push her name under the fold. */
+  .home-hero { padding-top: 6px; }
+  main { padding-top: 12px; }
+}
+@media (min-width: 1400px) {
+  .site-header, main, .site-footer { zoom: 1.5; }
 }
