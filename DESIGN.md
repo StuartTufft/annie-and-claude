@@ -148,6 +148,11 @@ the random-day button are JS-only, and both are decoration).
      `.you-are-here` pill, first in its row, where the launch path lands.
      Reworded from "You're all caught up" on 13 Sep 2026 so the arrival
      answers the sign for a first-time visitor.
+  3b. **The lofi player** (`.snuggle`, 29 Dec 2026): the owner's YouTube
+     channel, Snuggle with Annie (ambient lofi, study with me), embedded
+     as its playlist just above the sign-off. An owner-requested embed,
+     like the Instagram ones: it brings YouTube's player with it, which
+     is the accepted cost. About Annie has the channel card as well.
   4. **The sign-off** (`.trail-end`): the pup again, asleep ("z z"),
      "Annie & Claude", links to About Annie / About This Project, with
      the random-day widget just above. The journey has an ending.

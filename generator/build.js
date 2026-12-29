@@ -1175,10 +1175,16 @@ function buildTrail(entries, milestones) {
     <select aria-label="Filter by month" data-random-month><option value="">Any month</option></select>
     <button type="button" data-random-go>Click here to see a random day from Annie's journey 🎲</button>
   </div>
+  <section class="snuggle">
+    <h2>Snuggle with Annie</h2>
+    <p>Ambient lofi to study or work to. Put it on in the background.</p>
+    <iframe src="https://www.youtube-nocookie.com/embed/h70oHZ0qjcQ?list=PLSsKlqZNrozI" title="Snuggle with Annie: cosy lofi playlist on YouTube" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    <p class="snuggle-link"><a href="https://www.youtube.com/@snugglewithannie" rel="noopener">More on the YouTube channel →</a></p>
+  </section>
   <div class="trail-end">
     <div class="trail-end-pup">${pupSittingSvg('')}<span class="pup-zzz" aria-hidden="true">z z</span></div>
     <p class="trail-end-brand">Annie &amp; Claude</p>
-    <p class="trail-end-links"><a href="/about-annie.html">Meet Annie →</a> · <a href="/about-this-project.html">How this site is made →</a> · <a href="https://www.youtube.com/@snugglewithannie" rel="noopener">Snuggle with Annie on YouTube →</a></p>
+    <p class="trail-end-links"><a href="/about-annie.html">Meet Annie →</a> · <a href="/about-this-project.html">How this site is made →</a></p>
   </div>
 </div>`;
   }

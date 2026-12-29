@@ -1,7 +1,7 @@
 ---
 title: About Annie
-hero: /static/photos/annie-hello.jpg
-heroAlt: Annie lying on her back on the wooden floor, paws in the air, wearing her pink bow collar
+hero: /static/photos/annie-rock.jpg
+heroAlt: Annie sitting inside a hollow tree in her pink harness, tongue out, looking off to one side
 ---
 
 Annie is a Golden Retriever × Border Collie ([a cross usually called a Coltriever](/golden-retriever-border-collie.html)), born 26 June 2026 and home since 21 August 2026. She's expected to land somewhere medium-large as an adult; the working guess is 20 to 28kg.
@@ -28,7 +28,7 @@ The long-term goal isn't just "well trained". It's a dog who's confident without
 
 ## Snuggle with Annie
 
-Annie has a YouTube channel too.
+Annie has a YouTube channel too. It is ambient lofi, the study with me kind: something to put on in the background while you get on with things.
 
 <a class="channel-card" href="https://www.youtube.com/@snugglewithannie" rel="noopener"><img src="/static/photos/snuggle-room.jpg" alt="A drawing of a cosy living room in the evening: a woman with a tablet on an orange sofa, Annie lying beside her, fairy lights along the wall and a different season in each window"><span class="channel-bar"><img src="/static/photos/snuggle-avatar.jpg" alt=""><span class="bar-label"><strong>Snuggle with Annie</strong><small>Watch on YouTube</small></span></span></a>
 

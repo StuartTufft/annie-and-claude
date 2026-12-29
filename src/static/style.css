@@ -1122,6 +1122,25 @@ main article > h1:empty { display: none; }
   }
 }
 
+/* The lofi player at the foot of the home page (owner request, 29 Dec
+   2026): the channel playlist, embedded from youtube-nocookie.com and
+   lazy-loaded, centred above the sign-off. The ratio and width are set
+   here because an iframe with neither collapses to 300x150. */
+.snuggle { text-align: center; margin: 64px auto 0; max-width: 640px; }
+.snuggle h2 { margin: 0 0 4px; font-size: 1.35rem; }
+.snuggle p { margin: 0 0 14px; color: var(--ink-muted); font-size: 0.95rem; }
+.snuggle iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border: none;
+  border-radius: 14px;
+  box-shadow: var(--shadow-soft);
+  background: var(--moss-soft);
+}
+.snuggle .snuggle-link { margin: 12px 0 0; font-weight: 700; }
+
 /* The YouTube channel card on About Annie (29 Dec 2026): the channel's
    own artwork as a big link, with its avatar and name on a bar beneath.
    A plain link out, no embed, so nothing of YouTube's loads on the site. */
