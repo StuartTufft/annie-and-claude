@@ -165,7 +165,7 @@ the whole of it. Do not build captions around the word.
 
 ## Cadence
 
-Five or six posts a week, at least three of them reels. Native in-app
+The weekly rhythm is in `SKILL.md`. It is a guide, not a quota. Native in-app
 scheduling holds posts up to 75 days ahead, 25 a day, so a missed day is
 recoverable without breaking the run.
 

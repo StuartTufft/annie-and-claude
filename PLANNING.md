@@ -1,16 +1,9 @@
 # Annie & Claude — Blog Build Plan
 
-Living plan for turning Annie's private training journal into a public,
-voice-dictated blog on GitHub Pages. Originally designed as an interactive
-artifact; this is the portable, git-friendly version, meant to sit in the
-repo so it travels with the project instead of living only in a chat
-history. **Once this file is in the repo, it is the source of truth** —
-update it as decisions firm up, same rule as everywhere else in this
-project: don't let the same fact live in two places.
-
-Day 6 of the project · 8 weeks 6 days old · home since 21 Aug 2026 ·
-source: `annie-meets-claude` (private) · target: this repo, public, custom
-domain.
+The original build plan from August 2026, kept for its reasoning and its
+decisions log. The build is finished and live. For anything current, use
+`TODO.md` (status), `CLAUDE.md` (rules) and the `publish` skill (workflow).
+Where this file disagrees with those, they win.
 
 ## The shape of this
 
@@ -74,22 +67,11 @@ generator/   (the small script)
 CNAME
 ```
 
-### Redaction pass — never let through
+### Redaction pass
 
-- **Never publish** the exact address, postcode, or street.
-- **Never publish** the vet clinic's name or location.
-- **Never publish** the specific WFH/gym pattern — it's a "when is nobody
-  home" schedule.
-- Soften "Malvern" to something like "the Malvern Hills" or "the West
-  Midlands" if geography belongs in the story at all — specific enough to
-  be charming, not specific enough to find the house.
-
-### Redaction pass — keep, this is the whole point
-
-- Everything emotional: the funny bits, the hard bits, what surprised you.
-- Training wins and setbacks, in plain language, not clinical trainer-speak.
-- Skill levels moving up *and* down — that's the honest, useful story.
-- Photos, once location metadata is stripped (see Media, below).
+The current checklist is in `.claude/skills/publish/SKILL.md`. The stricter
+August version that used to sit here was relaxed in September and December
+2026 (see the decisions log).
 
 ## Decisions log
 
@@ -107,7 +89,7 @@ what's confirmed, and why. Flip anything that no longer holds.
 | Public repo name | `annie-and-claude` | — | confirmed |
 | Site builder (revisited Aug 2026) | Hand-rolled generator reaffirmed after consult; Eleventy stays the fallback | Everything the storybook design needs is achievable without a framework | confirmed |
 | Theme | Light theme only — dark mode removed entirely | Two dark-mode attempts both read "too dark"; one soft daytime look is easier to keep on-brand | confirmed |
-| Journal shape | "Journey trail": last 4 weeks as waypoints on a winding path + owner-picked "favourite spots" (`featured: true`) + monthly archive at `/journal/archive/` | Storybook feel without an endlessly growing page; owner curates, Claude never judges which posts are best | confirmed |
+| Journal shape | "Journey trail": last 4 weeks as waypoints on a winding path + owner-picked "favourite spots" (`featured: true`) + monthly archive at `/journal/archive/` | Storybook feel without an endlessly growing page; owner curates, Claude never judges which posts are best | shelf and archive confirmed, week waypoints **replaced Dec 2026** |
 | Random day | Button on the trail, filterable by month, powered by a build-time `entries.json` manifest | Fun rediscovery of old posts with zero server-side anything | confirmed |
 | Milestones | Built: `/milestones.html` from `src/milestones.md` + signpost markers on trail weeks | Was "build later"; pulled forward as part of the storybook redesign | confirmed |
 | Interactivity | One dependency-free script (`src/static/journey.js`): scroll reveal, pup sprite, parallax, random day. All reduced-motion safe, site fully works with JS off | "Fun and interactive" without breaking the no-framework rule | confirmed |
@@ -122,6 +104,10 @@ what's confirmed, and why. Flip anything that no longer holds.
 | Newsletter sign-up | Our own pill on the postcard, linking out to the Beehiiv form in a new tab. Not Beehiiv's <script> loader, and not the inline iframe (both wired and available in `NEWSLETTER`) | Owner's call: the card's style is the point of it. Their loader only looks the form up and iframes it, so it buys nothing the URL doesn't, and it would put third-party JS on every home page visit | **dropped Dec 2026** |
 | Newsletter sending | Draft and paste. No Beehiiv API push, no scheduled send | Same reasoning as Instagram publishing: the automation saves a minute and removes the last human read before it becomes permanent and public | **dropped Dec 2026** |
 | Newsletter dropped (Dec 2026) | "A letter from Annie" removed entirely: the skill, `newsletter/`, the `NEWSLETTER` constant, the postcard and its CSS | Owner's call. It was never sent once in four months. The project had been over-productised and the newsletter was the clearest example: a second voice, a second cadence and a third-party dependency, all to repackage a journal that had itself stopped. Dropping it also removes the privacy-page obligation, since nothing collects an email address any more | confirmed |
+| Place names (Sep 2026) | Name the hills, the town, the park and the pub freely | The old rule was holding back the photos that make the story feel like somewhere | confirmed |
+| People, house and routine (Dec 2026) | Friends and family by first name and in photos, the house in shot, where she walks. Contactable details stay out | A personal record shared with people who know her. Most of the good photos have someone in them | confirmed |
+| Home trail (Dec 2026) | The newest 8 posts as stops on one walked path, replacing week waypoints | At about one post a week the old trail was mostly empty space | confirmed |
+| Where the work happens (Dec 2026) | The Claude desktop app, as a local session on this folder | Photos and photo tools are on the owner's PC, and the browser pane shows the real build | confirmed |
 
 ## Build plan, in sprints
 
@@ -208,9 +194,7 @@ flow later — not needed for Sprints 0–2.
 
 **Video — don't put it in the repo.** A single phone clip can be
 50–200MB — near or past GitHub's 100MB hard file limit on its own. Upload
-to YouTube as unlisted, embed the standard `<iframe>`. Cloudflare Stream is
-the paid, no-branding upgrade path if the site ever outgrows YouTube —
-later problem, not a now problem.
+to Google Drive and embed the `/preview` iframe (see `src/journal/README.md`).
 
 ## Where to look for what
 

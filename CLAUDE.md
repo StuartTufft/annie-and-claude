@@ -1,210 +1,127 @@
 # CLAUDE.md
 
-Public site for Annie's journey — puppy to adult, in her owner's voice. This
-is the **public** half of a two-repo setup: the private day-to-day training
-log lives elsewhere and never gets cloned or referenced from here. Nothing
-in this repo should assume access to it.
+Public site for Annie's journey, puppy to adult, in her owner's voice. Live
+at https://annie-and-claude.com. This repo is the site: content, the
+generator, and deploy. A separate private repo holds the day-to-day training
+log. Never clone it, reference its contents or assume access to it. If a
+request is really about how to train Annie, say so and point back there.
 
-There is no training advice work done in this repo. This repo is the site:
-content, the generator, and deploy. If a request is actually about how to
-train Annie, say so and point back to the private repo.
+**This repository is public.** Everything committed here can be read by
+anyone, including `TODO.md`, commit messages and old versions of photos. No
+secrets, no private notes, no pointers to things that should not be found.
 
-For the full build plan — architecture, decisions log, the sprint-by-sprint
-roadmap, the AI ideas backlog — see `PLANNING.md`. It's not `@`-imported
-here on purpose, to keep this file cheap to read every session; open it
-directly when starting a new sprint or when a "why" question comes up that
-this file doesn't answer.
+## Where to look
 
-## Hard rules — never do these
+| File | What it is for |
+|---|---|
+| `TODO.md` | Where things stand and what is open. Read it at the start of a session |
+| `DESIGN.md` | The visual system and why. Read it before touching `style.css`, `journey.js` or `template.html` |
+| `PLANNING.md` | Decisions log and background. Open it for a "why" question |
+| `.claude/skills/publish/` | **Use for every new entry or photo.** Photo intake, redaction and voice checklists |
+| `.claude/skills/social/` | Instagram posts drawn from the journal |
 
-- **Video and social embeds are fully supported — use them freely.**
-  This isn't a blocker, just a mechanism: embed, don't commit the raw
-  file. Video lives on Google Drive (owner decision, Aug 2026, reversing
-  the earlier YouTube-only rule — sharing is configured for durable
-  "anyone with the link" access) and gets embedded via Drive's `/preview`
-  iframe (see `src/journal/README.md` for the pattern). A Drive file must
-  be shared "Anyone with the link" (Viewer) for the embed to actually
-  render for site visitors. Instagram posts/reels embed the same way, via
-  Instagram's own oEmbed markup (a `<blockquote>` plus their `embed.js`),
-  **wrapped in `<div class="ig-embed">...</div>`** and dropped straight
-  into the post's Markdown — the wrapper matters: `style.css`'s generic
-  `article iframe` rule forces a 16:9 video ratio, which crops a reel's
-  vertical frame if the embed isn't inside `.ig-embed` (see `style.css`
-  for the reset). This is an owner decision, Aug 2026, made deliberately
-  for reach even though it brings Instagram's own script and tracking
-  along with it, which is otherwise against the spirit of the analytics
-  rule below.
-  Never commit an actual video file to the repo either way.
-- **Never commit an unoptimised photo.** Resize to roughly 1600–2000px on
-  the long edge and strip EXIF/GPS metadata before it's committed. If a
-  photo arrives raw, optimise it first; don't commit it as-is "for now."
-- **Never invent journal content.** Every post's substance — what happened,
-  what was said, how it went — comes from the owner. Draft the prose, never
-  the events. If a detail is missing, leave it out or ask; don't fill the
-  gap with something plausible. This applies to placeholder/demo content
-  too: don't fabricate a fake journal entry to "show what it'd look like" —
-  build and test with throwaway fixtures, then remove them before committing.
-  This rule now has no exceptions: the newsletter, which was the one narrow
-  carve-out, was dropped in Dec 2026.
-- **Location is part of the story, not a secret.** The Malvern Hills, the
-  town, the park, the shop, the pub, the view from the top: name them
-  freely and put them in captions (owner decision, Sep 2026, reversing
-  the earlier "never narrower than the Malverns" rule, which was holding
-  back exactly the photos that make the story feel like somewhere).
-  **People and the house are fine too** (owner decision, Dec 2026):
-  friends and family can be recognisable in photos and called by their
-  first name, and the house can appear in shot. The site is a personal
-  record shared with people who know her, and the previous caution was
-  holding back the photos with other people in them, which is most of
-  the good ones.
-  What still stays out is the contactable, lookup-able stuff: no exact
-  address or postcode, no phone numbers, no surnames, no email
-  addresses. If a draft contains any of that, flag it and hold the post
-  rather than publish around it.
-  Worth knowing when deciding what goes up: the site is public and
-  indexed, not a private share. That is a deliberate owner decision
-  (reaffirmed Dec 2026), not an oversight, so do not re-raise it. Just
-  do not let a surname or a postcode through.
-- **No framework.** The site is a small, hand-rolled Markdown → HTML
-  generator in `generator/build.js` (Node, `marked` + `gray-matter`, no
-  other dependencies). Keep it short enough to read end to end. Don't reach
-  for Astro, Next, Hugo, Jekyll, or similar without being explicitly asked
-  to make that switch — it's a deliberate decision, not a default.
-- **No analytics or view counters on the site.** Not ever, without being
-  asked again. This is a personal project first. Don't add anything that
-  turns "did anyone see this" into a thing to check while reading it.
-  Growth tooling *for Instagram* was explicitly asked for in Aug 2026 and
-  is allowed, but only there: it lives in the `social` skill, it reads
-  Instagram's own insights in the app, and it never puts a counter, a
-  tracker or a share widget into `dist/`.
-  Instagram is now the only exception. The newsletter was the second one
-  and it was dropped in Dec 2026, so nothing on the site counts anything.
-- **Geotag the places, not a precise home address.** The hills, the
-  park, the town, the coffee shop: tag them freely, they are the story.
-  Photos of the house are fine (see the rule above), but do not attach a
-  pin on the house itself to a post, because a map pin is an address in
-  a way a photo of a front door is not.
+After editing a skill, refresh its mirror:
+`rm -rf .agents/skills && cp -r .claude/skills .agents/skills`
 
-## How the site actually works
+## Working with the owner
 
-```
-src/
-  pages/*.md            standalone pages -> /<name>.html. home.md is the short
-                        intro on / (the cover above the trail). A page with
-                        hero:/heroAlt: frontmatter opens with the scalloped
-                        photo medallion (About Annie uses this).
-  journal/
-    YYYY-MM-DD.md          text-only entry
-    YYYY-MM-DD/index.md    entry with photos — images sit in the same folder
-  lessons/<slug>.md        tiny owner-dictated "what I learned" notes ->
-                           bars on /lessons.html; a lesson's related: list
-                           makes those journal posts signpost back to it
-                           (see src/lessons/README.md)
-  milestones.md            dated list ("- YYYY-MM-DD - label"); renders
-                           /milestones.html AND becomes signposts on the trail
-  static/                 copied into dist/static/ (style.css, journey.js, favicon.svg)
-generator/
-  build.js                the whole generator — reads src/, writes dist/.
-                          THE HOME PAGE IS THE JOURNAL (owner decision, Aug
-                          2026): / is the cover (medallion + a few lines from
-                          home.md) with the "journey trail" straight under it —
-                          the newest 8 posts as stops on one winding path the
-                          pup walks as you scroll (owner decision, Dec 2026,
-                          replacing week waypoints; see DESIGN.md), plus
-                          the "favourite spots" shelf of posts flagged
-                          featured: true. /journal/ is just a redirect to /;
-                          posts keep their /journal/<slug>/ URLs and the
-                          complete record is the monthly archive at
-                          /journal/archive/. Also emits /static/entries.json,
-                          the manifest behind the random-day button.
-  template.html           the one shared page template ({{title}}, {{pageTitle}}, {{date}}, {{nav}}, {{content}}, {{bodyClass}})
-.github/workflows/deploy.yml   builds and deploys dist/ to GitHub Pages on every push to main
-```
+- **Nothing is committed or pushed without his say-so.** A push to `main` is
+  live in about a minute. Show the change first. One yes covers that change,
+  not the next one.
+- Before a big design move, ask a few short questions with options. Then get
+  on with it without checking in at every step.
+- Show the real thing: build it, look at it in the browser pane, and share
+  screenshots. No artifact mock-ups for this project.
+- Prefer fewer moving parts. When suggesting anything new, say what it costs
+  to keep going, not what it costs to build. Dropped ideas stay dropped (see
+  the end of `TODO.md`).
+- He changes his mind about design and that is fine. `DESIGN.md` is the
+  current state, not settled law. Update it when he does.
 
-### Making a post, and where photos come from
+## Hard rules
 
-Both live in the `publish` skill (`.claude/skills/publish/SKILL.md`): the
-Google Drive photo intake (a locally synced folder; an MCP connector may exist
-too, but the folder is the workflow), the
-resize/EXIF-strip step, the redaction checklist and the voice checklist.
-Invoke it whenever an entry is being written or photos need pulling in,
-rather than working from memory.
-
-One site-wide consequence worth knowing here: the generator takes the
-**first image in the post** as that entry's `thumb`, which is the patch
-on the home trail and the archive stamp. So order the photos with the
-strongest first, because that is the preview the whole site leads with. A
-post with no images falls back to a paw-print placeholder.
-
-Instagram posts drawn from these entries are the `social` skill
-(`.claude/skills/social/SKILL.md`). It never touches `src/`.
-
-The visual system (palette, type, motion rules, the pup sprite, what's
-deliberate and why — including that the site is **light theme only**, an
-owner decision) lives in `DESIGN.md`. Read it before touching style.css,
-journey.js, or the template.
-
-Build locally with `npm install` then `npm run build` — output goes to
-`dist/` (gitignored; the Action rebuilds it fresh every deploy, don't commit
-it). Preview by opening `dist/index.html` or running any static file server
-against `dist/`.
-
-Frontmatter on every page/post:
-```yaml
----
-title: A short title
-date: 2026-08-27   # journal entries only
-featured: true     # optional, journal only — puts the post on the trail's
-                   # "favourite spots" shelf. Owner-set, always: Claude never
-                   # decides which posts are the good ones.
----
-```
-
-The GitHub Action deploys via `actions/upload-pages-artifact` +
-`actions/deploy-pages` — this requires the repo's **Settings → Pages →
-Source** to be set to **GitHub Actions**, not "Deploy from a branch." If a
-previous session set it to deploy from a branch, switch it before the first
-push, or the Action will succeed but nothing will go live.
-
-## Content model
-
-| Page / type | Source | Cadence |
-|---|---|---|
-| Home (`src/pages/home.md`) | A few hand-written intro lines; the journal trail renders underneath automatically | Set once |
-| About Annie | Rewritten from the private profile, for a stranger reading it | Set once, revisit rarely |
-| About This Project | Written by hand | Set once |
-| Journal posts | Arrive pre-drafted and pre-approved from the private repo's pipeline | As often as they're given |
-| Weekly rollups | Same — arrive pre-drafted | Weekly, once the private repo's review cadence produces them |
-| Lessons (`src/lessons/*.md`) | Owner-dictated insight, Claude tidies the prose only — the substance is never invented | As they're learned |
-| Milestones (`src/milestones.md`) | Auto-detected by rule from already-approved journal posts (homecoming/weekly anniversaries from the calendar; any sentence containing "first", quoted verbatim, linked to its post) — see `DESIGN.md`. Owner can also add hand-written entries to `src/milestones.md` for anything that never appeared in a post | Live; runs on every build, no per-post action needed |
+- **Never invent journal content.** What happened, what was said and how it
+  went all come from the owner. Draft the prose, never the events. If a
+  detail is missing, leave it out or ask. The same goes for demo content:
+  test with throwaway fixtures and remove them before committing.
+- **Keep contactable details out.** No exact address, postcode or street
+  name, no phone numbers, surnames or email addresses, and no map pin on the
+  house. If a draft or photo has any of these, flag it and hold the post.
+  Annie's collar tag has a phone number on one side: zoom in on every photo
+  and blur it before the photo is ever committed.
+- **Everything else about their life is fine.** Place names (the Malvern
+  Hills, the town, the pub), friends and family by first name and in photos,
+  the house in shot, where she walks and when. Do not soften a real place
+  name. The site being public and indexed is a settled decision, so do not
+  raise it again.
+- **Never commit an unoptimised photo.** 1600 to 2000px on the long edge, all
+  EXIF and GPS stripped. The `publish` skill has the tool and the steps.
+- **Never commit a video file.** Embed it instead: Google Drive, YouTube and
+  Instagram embeds are all welcome. Patterns are in `src/journal/README.md`.
+- **`featured: true` is the owner's to set.** Never decide or suggest which
+  posts are the good ones.
+- **No analytics, counters or trackers on the site.** Instagram's own
+  insights, read in the app, are the only numbers anywhere.
+- **No framework and no new dependencies** unless he asks for one. The
+  generator is hand-rolled on `marked` and `gray-matter`, and stays short
+  enough to read end to end.
+- **Light theme only.** Dark mode was built twice and rejected twice.
 
 ## Writing
 
-- British English.
-- First person, as the owner — not a trainer's case notes. Plain, warm,
-  specific. Cut anything that reads like it's performing for an audience.
-- **No em dashes, ever, in anything a visitor reads** (owner rule, Aug
-  2026): page copy, journal prose, photo captions, UI strings the
-  generator emits, the footer, all of it. Use a comma, a full stop, a
-  colon, or brackets instead. En dashes inside date/number ranges
-  (21–27 Aug, 20–28kg) are fine. This rule is part of the larger one:
-- **It must read as human-written.** The owner's stated goal is showing
-  how personal Claude can be — so nothing should pattern-match to AI
-  output: no em-dash asides, no "X. Not Y, but Z." constructions
-  stacked up, no glossy summary sentences, no bold-label list items
-  ("**Draft** — ..."). When drafting or editing, read it back as if a
-  person typed it on their phone.
-- **AI references live in one place.** The site says the owner is using
-  Claude to experiment, on About This Project, and nowhere else — no
-  "Anthropic's AI", no model talk, no AI framing on other pages or in
-  the footer. The site name "Annie & Claude" itself stays.
-- A journal post reaching this repo has already been through human review.
-  Don't re-interpret, embellish, or "improve" its factual content — layout,
-  typos, and formatting are fair game; what happened is not.
+For anything a visitor reads: page copy, prose, captions, alt text, and text
+the generator emits.
 
-## Deploy
+- British English, first person, as the owner. Plain, warm, specific. Not a
+  trainer's case notes, and not performing for an audience.
+- **No em dashes, ever.** Use a comma, a full stop, a colon or brackets. En
+  dashes inside ranges (21–27 Aug, 20–28kg) are fine.
+- **It must read as human-written**, as if typed on a phone. No stacked "X.
+  Not Y, but Z." constructions, glossy summary sentences or bold-label lists.
+- **AI is mentioned on two pages only:** About This Project, and How Claude
+  Helps, which it links to. Nowhere else, footer included. The site name
+  itself stays.
+- Do not embellish or "improve" the facts in something he has approved.
+  Layout, typos and formatting are fair game.
 
-GitHub Pages, custom domain via a `CNAME` file once the domain's DNS is
-live (see `PLANNING.md`'s Sprint 4 for the exact DNS records). Until then,
-the `*.github.io` URL is the real, working site — treat it as live, not as
-a draft.
+## How the site works
+
+```
+src/
+  pages/*.md              standalone pages -> /<name>.html. home.md is only the
+                          intro line on /. hero: and heroAlt: frontmatter
+                          opens a page with the photo medallion
+  journal/YYYY-MM-DD/index.md   an entry, with its photos in the same folder
+  journal/YYYY-MM-DD.md         a text-only entry
+  lessons/<slug>.md       owner-dictated lessons -> /lessons.html. related:
+                          puts a signpost on the posts it came from
+  milestones.md           owner-written landmarks ("- YYYY-MM-DD - label").
+                          Anniversaries and "firsts" are detected on build
+  static/                 style.css, journey.js, photos/, favicon.svg
+generator/
+  build.js                the whole generator: src/ -> dist/
+  template.html           the one shared page template
+  serve.js                local preview server, not part of the live site
+social/                   Instagram ideas and ledger. queue/ is gitignored
+.github/workflows/deploy.yml   builds and deploys on every push to main
+```
+
+- **Home is the journal.** A cover with five fixed, owner-picked photos
+  (`HERO_SNAPS` in `build.js`, files in `src/static/photos/hero-*.jpg`), then
+  the newest 8 posts as stops on one path, the favourite spots shelf and the
+  lofi player. Older posts are in `/journal/archive/`.
+- **The first photo in a post is its thumbnail everywhere**, so lead with the
+  strongest. No photo means a paw-print placeholder.
+- Frontmatter is `title`, plus `date: YYYY-MM-DD` on journal entries. Caption
+  and layout conventions are in `src/journal/README.md`.
+
+## Build, preview, deploy
+
+- `npm install` once on a new machine or in a new worktree.
+- `npm run preview` builds and serves the site at http://localhost:4173.
+  `.claude/launch.json` starts the same thing in the desktop app's browser
+  pane. After an edit, run `npm run build` and refresh. Opening
+  `dist/index.html` as a file does not work, because every link starts at `/`.
+- `dist/` is gitignored. Never commit it.
+- Deploy is GitHub Pages through the Action, on the domain in `CNAME`. The
+  repo's Pages source must stay set to GitHub Actions.

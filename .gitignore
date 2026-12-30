@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.claude/worktrees/
 .DS_Store
 
 # Instagram working folder. The media in here are crops of photos already

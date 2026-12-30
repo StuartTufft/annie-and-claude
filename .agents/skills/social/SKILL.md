@@ -5,7 +5,7 @@ description: Turn existing journal entries into ready-to-post Instagram packages
 
 # Instagram, from what already exists
 
-The site is the source. Ten-plus dated entries, the owner's own prose, captioned
+The site is the source. Dated entries, the owner's own prose, captioned
 photos, and a milestone detector are already sitting in `src/journal/`. This
 skill packages that into posts. It never writes to `src/`, and it never invents
 anything that did not happen.

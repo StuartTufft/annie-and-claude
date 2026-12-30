@@ -9,8 +9,8 @@ Companion files: `CLAUDE.md`/`AGENTS.md` (rules), `PLANNING.md`
 
 ## The concept, in one line
 
-A storybook journey through the Malvern Hills: journal posts are stamps,
-weeks are waypoints on a winding trail, and a small pup walks it with you.
+A storybook journey through the Malvern Hills: journal posts are
+patches, each one a stop on a winding trail, and a small pup walks it with you.
 
 ## Palette — "Hedgerow"
 
@@ -144,7 +144,7 @@ the random-day button are JS-only, and both are decoration).
      (c) sharing the trail's column is what makes the descent land on
      the Week badge at every width instead of trailing off into the
      right margin. Needs no mobile overrides as a result.
-  3. **Start here**: the newest week's waypoint carries a gold
+  3. **Start here**: the newest post's stop carries a gold
      `.you-are-here` pill, first in its row, where the launch path lands.
      Reworded from "You're all caught up" on 13 Sep 2026 so the arrival
      answers the sign for a first-time visitor.
@@ -435,28 +435,23 @@ originals routinely carry GPS.
   "garden-skills" plugin — it was never available in-session; ask them
   if it matters.
 - The owner explicitly stopped artifact previews: **verify with a real
-  local build** (`npm run build`, serve `dist/`), not artifacts.
+  local build** (`npm run preview`, or the browser pane), not artifacts.
 - Node.js LTS was installed on this machine via winget (Aug 2026) for
   local builds. New shells may need a PATH refresh
   (`$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')`).
 
-## Where things stood when this file was last updated (29 Aug 2026)
+## Owner taste, in short
 
-- Live at https://annie-and-claude.com (custom domain + HTTPS verified
-  28 Aug 2026; deploys on every push to main). Eight real journal
-  entries exist (21–28 Aug).
-- 29 Aug 2026 restructure (this session): home = cover + trail;
-  `/journal/` redirects; About Annie opens with a `hero:` medallion;
-  `/how-claude-helps.html` catalogues the experiment as clickable bars;
-  milestones got the decaying calendar, chapters, two tiers and
-  landmark-only photos; the no-em-dash / human-written / AI-refs-in-one-
-  place writing rules landed in CLAUDE.md + AGENTS.md.
-- Author section of `about-this-project.md` is still a TODO awaiting the
-  owner's own words. `src/milestones.md` has no real landmarks yet.
-- Lessons shipped 29 Aug 2026 (own page, `.claude-bar` reuse, signpost
-  cross-links — see "Lessons" above). `src/lessons/` has no real
-  lessons yet, only the README scaffold; the page shows its empty
-  state until the owner dictates one.
+- Soft, cute, slightly anime, modern. Rounded over boxy, circles over
+  rectangles.
+- Any large dark surface reads as too dark to him, not only a dark theme.
+- Big and wide on desktop. Use the whole monitor, with large photo cards,
+  and stay dense rather than airy.
+
+## Flagged, not built
+
+Current status lives in `TODO.md`. These two are ideas the owner parked.
+
 - **Flagged, not built** (owner, 29 Aug 2026, hedged as "not sure ...
   at the moment"): each bar on How Claude Helps / Lessons might be
   better as a teaser (icon + one line, no detail) that links out to its
@@ -470,5 +465,3 @@ originals routinely carry GPS.
   of the world — as a recurring element on the site. Shape undecided
   (a tag? a shelf like favourites? its own page?); ask when the owner
   brings it back.
-- Not done yet: Sprint 2 (first real post, voice-defining), Sprint 3
-  (`/publish` pipeline skill). See `PLANNING.md`.

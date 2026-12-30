@@ -16,7 +16,7 @@ The post body, in Markdown.
 
 **With photos** — `src/journal/2026-08-27/index.md`, with any images sitting
 in the same folder (already resized and stripped of EXIF/GPS data — see
-`PLANNING.md`). Reference them as normal Markdown images, with the
+the `publish` skill). Reference them as normal Markdown images, with the
 **caption in the title slot**:
 
 ```md
@@ -45,6 +45,11 @@ visitors) and gets embedded via Drive's preview iframe:
 <iframe src="https://drive.google.com/file/d/FILE_ID/preview" title="A short description" allow="autoplay" allowfullscreen></iframe>
 ```
 `FILE_ID` is the long ID in the file's Drive share link.
+
+**Instagram** posts and reels use Instagram's own embed code (a
+`<blockquote>` plus its `embed.js`), wrapped in `<div class="ig-embed">`.
+The wrapper matters: without it the 16:9 video rule crops a reel. Copy the
+pattern from `2026-08-30/index.md`.
 
 This file itself isn't built into a page — the generator only looks for
 `.md` files that aren't named `README.md`.

@@ -25,7 +25,7 @@ Run all of it before calling a caption done.
 
 ## No AI framing, at all
 
-Stricter than the site rule. The site mentions Claude on About This Project;
+Stricter than the site rule. The site mentions Claude on two pages;
 Instagram mentions it nowhere. No "written with AI", no model names, no
 build-in-public framing, no meta commentary about the process.
 

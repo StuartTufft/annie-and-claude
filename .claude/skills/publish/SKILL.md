@@ -63,8 +63,9 @@ quiet spell; skip it when the owner has dictated one specific day.
 
 Then, in order:
 
-1. **List the top-level PHOTOS folder.** Not `z_Archive` inside it. That holds
-   source files already used by past entries.
+1. **Look in PHOTOS and its subfolders, except `z_Archive`.** Photos arrive
+   loose or inside download folders (`Photos-1-001 (4)`, `whatsapp
+   download`). `z_Archive` holds source files already used by past entries.
 2. **Match files to the entry by the date in the filename.**
    `PXL_YYYYMMDD_HHMMSS....jpg` is a Pixel photo. `IMG-YYYYMMDD-WA####.jpg` is
    a WhatsApp share. A `.MP.jpg` file is a Pixel Motion Photo: a still frame
@@ -93,7 +94,7 @@ Then, in order:
    whole site leads with. An entry with no images falls back to a paw-print
    placeholder, so if photos exist for that day, use one.
 6. **Archive the source.** Once a photo is used and committed, move its source
-   file from the top-level folder into `z_Archive` so it is not picked up
+   file into `z_Archive` so it is not picked up
    again. That is the existing convention there.
 
 ## 3. Redaction checklist
@@ -106,8 +107,10 @@ the post. Do not quietly publish around it.
 - [ ] No phone numbers, no surnames, no email addresses
 - [ ] Look at Annie's collar tag in every photo, zoomed in. One side says
       Annie and is fine; the other side is a phone number and must be
-      blurred. It got published once (the Crocs photo, Dec 2026) because
-      it is small and nobody zoomed.
+      blurred. It has been missed before, because
+      it is small and nobody zoomed. Blur it **before the first commit**:
+      this repo is public and keeps every old version of a file.
+- [ ] Legible number plates blurred, as in the December stick photo
 - [ ] Photos carry zero EXIF (`checkmeta.js` says so, you did not assume it)
 
 That is the whole list. Everything below is explicitly **allowed**, and was
@@ -140,8 +143,8 @@ when they are prose and reliably when they are a list.
       are fine.
 - [ ] No "X. Not Y, but Z." constructions stacked up
 - [ ] No glossy summary sentences, no bold-label list items ("**Draft** ...")
-- [ ] No AI framing. Claude is mentioned on About This Project and nowhere
-      else. No "Anthropic's AI", no model talk, nothing in the footer. The site
+- [ ] No AI framing. Claude is mentioned on About This Project and How Claude
+      Helps, and nowhere else. No "Anthropic's AI", no model talk, nothing in the footer. The site
       name "Annie & Claude" itself stays.
 - [ ] Nothing performing for an audience. Read it back as if a person typed it
       on their phone.
@@ -152,8 +155,10 @@ formatting are fair game. What happened is not.
 
 ## 5. Stop and show the diff
 
-Build with `npm run build` to confirm nothing broke, then show the diff and
-stop. The owner approves before anything is committed or pushed.
+Build with `npm run build` to confirm nothing broke, open the new entry in the
+browser pane (`.claude/launch.json` starts the preview), then show the owner
+the entry and the diff and stop. He approves before anything is committed or
+pushed. A push to `main` is live in about a minute.
 
 Worth checking after the build: grep `dist/index.html` for the entry's slug to
 confirm it made the home trail with the right thumbnail. The live site is a

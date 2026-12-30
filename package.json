@@ -4,7 +4,8 @@
   "description": "Annie's public journey — built with a small hand-rolled Markdown to HTML generator.",
   "private": true,
   "scripts": {
-    "build": "node generator/build.js"
+    "build": "node generator/build.js",
+    "preview": "node generator/build.js && node generator/serve.js"
   },
   "license": "UNLICENSED",
   "dependencies": {

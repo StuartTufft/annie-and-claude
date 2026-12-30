@@ -1,30 +1,42 @@
 # TODO
 
-Where things stand as of Tuesday 29 December 2026. This is the operational
+Where things stand as of Wednesday 30 December 2026. This is the operational
 list. The strategy and the decisions log live in `PLANNING.md`; the post
 backlog lives in `social/ideas.md`.
-
-The previous version of this file was written on 30 August and had drifted
-badly out of date by the time it was read again, so the first section is the
-honest reckoning and the second is the deliberate cutting back.
 
 ---
 
 ## Where we actually are
 
-The site last changed on **13 September 2026**, 107 days ago. Annie is 18
-weeks past homecoming. The journal covers 21 August to 13 September and stops.
+The site is up to date and live at annie-and-claude.com. The reset on 29 and
+30 December did the catch-up and rebuilt the home page.
 
-- **19 journal entries**, 21 Aug to 13 Sep, with gaps at 5 to 7 Sep, 10 Sep
-  and 12 Sep. Nothing after 13 Sep.
-- **One lesson** (`comparison.md`, 31 Aug). Three more were identified in
-  August and never dictated.
+- **26 journal entries**, 21 Aug to 26 Dec. Daily-ish up to 13 Sep, then
+  seven period entries for the autumn (20 Sep, 5 Oct, 17 Oct, 30 Oct, 14 Nov,
+  17 Dec, 26 Dec), written from owner dictation.
+- **Four featured posts**: 21 Aug, 28 Aug, 14 Nov, 26 Dec.
+- **The home page** is a cover with five fixed, owner-picked photos
+  (`src/static/photos/hero-*.jpg`), then the newest 8 posts as stops on one
+  winding path the pup walks, the favourite spots shelf, and the Snuggle with
+  Annie lofi player (YouTube playlist) at the foot. The site scales up on
+  wide screens. Details in `DESIGN.md`.
+- **About Annie** links to the YouTube channel, youtube.com/@snugglewithannie.
+- **One lesson** (`comparison.md`, 31 Aug). Still the biggest gap.
 - **`social/ledger.md` is empty**, though two reels are live and embedded in
   the site. See the reconciliation task below.
-- **Nothing has ever been posted to Instagram from the queue.** Eight ideas
-  are still sitting in `social/ideas.md`.
-- **No photos in Drive after 13 September.** `PHOTOS/z_Archive` holds 119
-  files and the newest is `PXL_20260913_*`. `VIDEOS` stops at 28 Aug.
+- **Nothing has ever been posted to Instagram from the queue.**
+
+## Working on this from the Claude desktop app
+
+Open this folder as a **Local** session with **Worktree** off. Local matters:
+the photos come from the Google Drive folder synced to the owner's PC, and
+the photo tools live in `~/.claude/tools/photo-tool/`. A cloud session can
+see neither, so it only suits wording and layout fixes.
+
+- `CLAUDE.md` holds the rules and loads by itself.
+- New entry or new photos: the `publish` skill. Instagram: `social`.
+- Preview: ask for the site in the browser pane, or `npm run preview`.
+- Push to `main` only after the owner says yes. It is live in about a minute.
 
 ## What got cut, 29 December
 
@@ -47,16 +59,6 @@ Instagram posts made out of both.
 
 ## Do first
 
-**Drop the autumn photos into Drive.** Everything about the catch-up is
-blocked on this and nothing else is. The folder is
-`F:\My Drive\PUBLIC FACING FILES\ANNIE\PHOTOS\`. Anything from 14 September
-onwards, straight off the phone, no sorting needed.
-
-**Then the catch-up pass.** Claude reads the EXIF dates, groups the photos
-into candidate days, and comes back with a list of dates and thumbnails. You
-say what happened on the ones worth a post. Four or five period entries, not
-a hundred. The mechanical work is all on Claude's side; your side is talking.
-
 **Reconcile `social/ledger.md`.** Two reels are live and embedded in the site
 but recorded nowhere, so `/social plan` still treats both angles as unused:
 
@@ -66,11 +68,22 @@ but recorded nowhere, so `/social plan` still treats both angles as unused:
 The posted dates, pillars and angles need a look from you, since none of that
 can be read off an embed.
 
-**Rotate the HikerAPI key.** Still outstanding from August. It came through a
-chat message, so treat it as exposed. The key lives in
-`~/.claude/tools/niche-research/.env`, outside this repo. Relevant again
-because the research method is being reused on another project; the method
-itself is written up in `METHOD.md` next to it.
+**Tidy the Drive photo folder.** The autumn photos are still in the download
+folders inside `PHOTOS` (`Photos-1-001 (4)`, `Photos-1-001 (5)` and
+`whatsapp download`), and the ones already used have not been moved to
+`z_Archive`. The 500MB zip next to them looks like a leftover of folder (5).
+
+**Small things left open from the reset**, all owner calls:
+
+- The catch-up entries left out some photos and trimmed some of the dictated
+  wording. Restore anything that is missed.
+- Three of the cover photos link to posts matched by subject: the ball to
+  14 Nov, the two dogs to 5 Oct, the vine to 17 Oct.
+- "Keeping things private" on How Claude Helps still says posts hold back
+  when the house is empty. That rule was relaxed in December, so the wording
+  is now stricter than what happens.
+- Three labels were written without being checked: "My favourite spots",
+  "Surprise me" and "Every day".
 
 ---
 
@@ -91,13 +104,13 @@ are still unwritten:
   (26 Aug)
 - Controlling the environment, and what happens when you cannot (30 Aug)
 
-Four months of unlogged training has presumably produced more. Ten minutes of
+The autumn entries will have more in them. Ten minutes of
 dictation each. Claude tidies the prose, never supplies the insight, per
 `src/lessons/README.md`.
 
 ---
 
-## Content, once the photos land
+## Content
 
 **Eight post ideas are still queued** in `social/ideas.md`, all using photos
 already committed. They have not gone stale, because nothing has been posted.
