@@ -1642,6 +1642,7 @@ main article > h1:empty { display: none; }
   padding: 24px 20px 60px;
   color: var(--ink-muted);
   font-size: 0.85rem;
+  text-align: center;
   border-top: 1px solid var(--line);
 }
 
