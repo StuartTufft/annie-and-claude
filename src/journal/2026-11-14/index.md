@@ -4,7 +4,7 @@ date: 2026-11-14
 featured: true
 ---
 
-![Annie sitting on a paved patio beside a large blue and white plush Pokeball toy held up next to her, almost as wide as she is tall](pokeball.jpg "Got to catch them all.")
+![Annie sitting on a paved patio beside a large blue and white plush Pokeball toy held up next to her, almost as wide as she is tall](pokeball.jpg "Gotta catch em all.")
 
 This was the month of the hills.
 
@@ -22,7 +22,7 @@ Saturday was frosty and mostly about chasing a ball.
 
 ![Annie sitting on frosty grass in her harness, mouth open, looking up and off to the side](frosty.jpg "Frost, and a lot of running.")
 
-And then there is the ball itself, which deserves its own paragraph.
+The big ball is a different one, not the one she was chasing. It is a Pokeball, a Great Ball to be exact, and it deserves its own paragraph.
 
 ![Annie standing behind the big plush Pokeball with her head over the top of it, ears out sideways](pokeball-hug.jpg "Caught.")
 
